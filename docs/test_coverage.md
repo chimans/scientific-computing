@@ -18,17 +18,17 @@ The current validation checkpoint was recorded on
 | Metric | Value |
 |---|---:|
 | Permanent Python tests | 210 |
-| Permanent SageMath tests | 194 |
-| Total permanent tests | 404 |
-| Passing tests | 404 |
+| Permanent SageMath tests | 222 |
+| Total permanent tests | 432 |
+| Passing tests | 432 |
 | Failed tests in recorded regression | 0 |
 | Python test modules | 5 |
-| SageMath test modules | 7 |
-| Total test modules | 12 |
+| SageMath test modules | 8 |
+| Total test modules | 13 |
 | Compatible Python packages | 48 |
 | Permanent benchmark scripts | 1 |
 
-All 404 collected test cases passed in the recorded
+All 432 collected test cases passed in the recorded
 regression run.
 
 This is a test pass rate of 100 percent, not a
@@ -44,10 +44,10 @@ mathematical completeness.
 | Abstract algebra and group theory | 25 |
 | Computational number theory | 25 |
 | Finite fields | 40 |
-| Computational algebraic geometry | 279 |
-| Total | 404 |
+| Computational algebraic geometry | 307 |
+| Total | 432 |
 
-Algebraic geometry represents approximately 69.1
+Algebraic geometry represents approximately 71.1
 percent of the currently collected test cases.
 
 The distribution reflects the current development
@@ -81,8 +81,9 @@ framework within the SageMath runtime.
 | [test_groebner_bases.py](../sage_tests/test_groebner_bases.py) | 35 |
 | [test_ideal_operations.py](../sage_tests/test_ideal_operations.py) | 30 |
 | [test_multivariate_polynomials.py](../sage_tests/test_multivariate_polynomials.py) | 25 |
+| [test_projective_algebraic_sets.py](../sage_tests/test_projective_algebraic_sets.py) | 28 |
 | [test_projective_varieties.py](../sage_tests/test_projective_varieties.py) | 24 |
-| Total | 194 |
+| Total | 222 |
 
 ## 6. Numerical Linear Algebra
 
@@ -342,7 +343,7 @@ implementation.
 
 ## 11. Computational Algebraic Geometry
 
-Total test count: 279.
+Total test count: 307.
 
 | Component | Tests |
 |---|---:|
@@ -351,8 +352,9 @@ Total test count: 279.
 | Groebner bases | 35 |
 | Affine varieties | 30 |
 | Foundational projective geometry | 24 |
+| Projective algebraic sets | 28 |
 | SymPy and cross-engine validation | 135 |
-| Total | 279 |
+| Total | 307 |
 
 The Python algebraic geometry module contains:
 
@@ -375,7 +377,7 @@ canonical representations and exact point sets.
 
 Projective geometry coverage currently includes
 projective space, homogeneous polynomials,
-and homogeneous ideals.
+homogeneous ideals, and initial projective algebraic sets.
 
 The remaining projective geometry modules are
 under development.
@@ -491,7 +493,7 @@ The recorded full regression produced:
 | Validation | Result |
 |---|---|
 | Python regression | 210 passed |
-| SageMath regression | 194 passed |
+| SageMath regression | 222 passed |
 | Ruff lint checks | Passed |
 | Python dependency integrity | 48 compatible packages |
 | Benchmark basis verification | Passed |
@@ -516,7 +518,7 @@ The Groebner basis benchmark performs 60 measured
 computations under the recorded configuration.
 
 These computations are not included in the
-404-test regression count.
+432-test regression count.
 
 See [Benchmark Methodology](benchmark_methodology.md).
 
