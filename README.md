@@ -1,8 +1,18 @@
 # Scientific Computing Laboratory
 
-A reproducible computational mathematics research environment
-focused on exact algebra, numerical computation, number theory,
-finite fields, algebraic geometry, and mathematical cryptography.
+![Status](https://img.shields.io/badge/status-active_development-blue)
+![Python](https://img.shields.io/badge/Python-3.12.16-blue)
+![SageMath](https://img.shields.io/badge/SageMath-10.9-orange)
+![Architecture](https://img.shields.io/badge/architecture-ARM64-lightgrey)
+![Validation](https://img.shields.io/badge/recorded_tests-404_passed-brightgreen)
+
+A computational mathematics research laboratory focused on
+exact algebra, numerical computation, algebraic geometry,
+number theory, and mathematical foundations of cryptography.
+
+The laboratory combines independent computational engines,
+permanent mathematical tests, reproducible Python dependencies,
+and documented computational experiments.
 
 ## Research Objectives
 
@@ -16,33 +26,152 @@ finite fields, algebraic geometry, and mathematical cryptography.
 - Lattice-based mathematical methods
 - Mathematical foundations of cryptography
 
+## Current Validation Milestone
+
+| Mathematical domain | Tests |
+|---|---:|
+| Numerical Linear Algebra | 15 |
+| Symbolic Mathematics | 20 |
+| Abstract Algebra and Group Theory | 25 |
+| Computational Number Theory | 25 |
+| Finite Fields | 40 |
+| Algebraic Geometry | 279 |
+| **Total** | **404** |
+
+### Test Execution Environments
+
+| Runtime | Framework | Passing tests |
+|---|---|---:|
+| Python 3.12.16 | pytest | 210 |
+| SageMath 10.9 | unittest | 194 |
+| **Total** | | **404** |
+
+These counts describe the recorded local validation
+checkpoint, not a continuous integration result.
+
+## Computational Algebraic Geometry
+
+The current algebraic geometry module contains
+279 permanent mathematical test cases.
+
+| Research module | Tests |
+|---|---:|
+| Multivariate Polynomial Rings | 25 |
+| Polynomial Ideal Operations | 30 |
+| Groebner Bases | 35 |
+| Affine Algebraic Varieties | 30 |
+| Foundational Projective Geometry | 24 |
+| SymPy and Cross-engine Verification | 135 |
+| **Total** | **279** |
+
+Validated topics include:
+
+- Polynomial arithmetic and monomial orderings
+- Polynomial differentiation and factorization
+- Ideal membership, inclusion, and equality
+- Ideal sums, products, intersections, and powers
+- Ideal quotients, radicals, and saturation
+- Prime and maximal ideals
+- S-polynomials and Buchberger's criterion
+- Educational implementations of Buchberger's algorithm
+- Reduced Groebner bases and polynomial system solving
+- Affine algebraic sets and irreducible components
+- Zariski topology and finite-field point enumeration
+- Polynomial maps
+- Projective spaces and homogeneous coordinates
+- Homogeneous polynomials and homogeneous ideals
+
+Projective algebraic geometry remains under development.
+
+See [Computational Algebraic Geometry](docs/algebraic_geometry.md)
+for mathematical foundations and detailed research scope.
+
+## Computational Architecture
+
+The laboratory uses two independent execution environments.
+
+```mermaid
+flowchart TD
+    A[Scientific Computing Laboratory]
+    A --> B[uv-managed Python]
+    A --> C[SageMath Runtime]
+    B --> D[NumPy and SciPy]
+    B --> E[SymPy]
+    B --> F[GMPY2 and Python-FLINT]
+    B --> G[PARI/GP subprocess]
+    C --> H[Singular]
+    C --> I[SageMath Mathematical Libraries]
+    D --> J[Mathematical Validation]
+    E --> J
+    F --> J
+    G --> J
+    H --> J
+    I --> J
+    J --> K[Cross-engine Verification]
+    J --> L[Computational Benchmarks]
+```
+
+SageMath maintains its own runtime and bundled dependencies.
+These dependencies are independent of the Python lockfile.
+
 ## Technology Stack
 
-| Component | Version |
+| Component | Recorded version |
 |---|---|
-| Architecture | Apple Silicon ARM64 |
+| Processor | Apple M4 |
+| Architecture | ARM64 |
+| Operating System | macOS 15.7.9 |
 | Python | 3.12.16 |
 | SageMath | 10.9 |
+| SageMath Python | 3.14.3 |
 | NumPy | 2.5.5 |
 | SciPy | 1.18.1 |
 | SymPy | 1.14.0 |
 | mpmath | 1.3.0 |
+| Matplotlib | 3.11.2 |
+| Pandas | 3.1.2 |
 | Python-FLINT | 0.9.0 |
 | GMPY2 | 2.3.2 |
+| GMP | 6.3.0 |
+| MPFR | 4.2.2 |
+| MPC | 1.4.1 |
+| Homebrew FLINT | 3.6.0 |
 | PARI/GP | 2.19.1 |
-| Pytest | 9.2.0 |
+| uv | 0.13.12 |
+| pytest | 9.2.0 |
 | Ruff | 0.17.6 |
 
-Python dependencies are managed using uv and a version-controlled
-lockfile. SageMath and PARI/GP are external system dependencies.
+See the [Environment Manifest](docs/environment.txt)
+for the recorded configuration and dependency fingerprints.
 
-## Project Structure
+## Repository Structure
 
 ```text
 scientific-computing/
+├── benchmarks/
+│   └── benchmark_groebner_bases.py
+├── docs/
+│   ├── algebraic_geometry.md
+│   ├── benchmark_methodology.md
+│   ├── environment.txt
+│   ├── reproducibility.md
+│   └── test_coverage.md
 ├── notebooks/
+│   └── environment-test.ipynb
 ├── sage_tests/
+│   ├── test_abstract_algebra.py
+│   ├── test_affine_varieties.py
+│   ├── test_finite_fields.py
+│   ├── test_groebner_bases.py
+│   ├── test_ideal_operations.py
+│   ├── test_multivariate_polynomials.py
+│   └── test_projective_varieties.py
 ├── tests/
+│   ├── test_algebraic_geometry.py
+│   ├── test_finite_fields.py
+│   ├── test_number_theory.py
+│   ├── test_numerical_linear_algebra.py
+│   └── test_symbolic_mathematics.py
 ├── .gitignore
 ├── .python-version
 ├── pyproject.toml
@@ -50,78 +179,183 @@ scientific-computing/
 └── README.md
 ```
 
+Generated results and local virtual environments
+are excluded from version control.
+
 ## Installation
 
-Prerequisites:
+### Prerequisites
 
 - Git
 - uv
 - SageMath
 - PARI/GP
+- Appropriate native mathematical dependencies
 
-Clone the repository:
+### Clone the Repository
+
+Authorized access to the private repository is required.
 
 ```bash
 git clone git@github.com:chimans/scientific-computing.git
 cd scientific-computing
 ```
 
-Reproduce the Python environment:
+### Reconstruct the Python Environment
 
 ```bash
-uv python install 3.12
+uv python install 3.12.16
 uv sync --locked
+uv pip check
 ```
+
+### Verify External Runtimes
+
+```bash
+sage --version
+gp --version
+```
+
+For detailed instructions, see
+[Computational Reproducibility](docs/reproducibility.md).
 
 ## Mathematical Validation
 
-Current validation milestone:
-
-| Mathematical Domain | Tests |
-|---|---:|
-| Numerical Linear Algebra | 15 |
-| Symbolic Mathematics | 20 |
-| Abstract Algebra and Group Theory | 25 |
-| Computational Number Theory | 25 |
-| Finite Fields | 40 |
-| Total | 125 |
-
-### Python Test Suite
+### Python Regression Suite
 
 ```bash
-uv run --locked pytest tests -v -W error::DeprecationWarning
+uv run --locked pytest tests -q -W error
 ```
 
-### SageMath Test Suite
+Recorded result:
+
+```text
+210 passed
+```
+
+### SageMath Regression Suite
 
 ```bash
 sage -python -m unittest discover -s sage_tests -v
 ```
 
-### Code Quality
+Recorded result:
+
+```text
+Ran 194 tests
+OK
+```
+
+### Code Quality and Dependency Integrity
 
 ```bash
-uv run --locked ruff check tests sage_tests
-uv run --locked ruff format --check tests sage_tests
+uv run --locked ruff check tests sage_tests benchmarks
 uv pip check
 ```
 
+See [Mathematical Test Coverage](docs/test_coverage.md)
+for test inventories, validation methods, and limitations.
+
 ## Cross-engine Verification
 
-Mathematical computations are validated across multiple
-computational engines:
+Mathematical computations are compared across
+multiple computational engines.
 
-- Native Python
-- NumPy and SciPy
-- SymPy
-- GMPY2
-- FLINT
-- PARI/GP
-- SageMath
+The algebraic geometry suite includes:
 
-Finite field validation includes exhaustive arithmetic comparisons,
-Frobenius automorphisms, field trace and norm, irreducible
-polynomials, and independent AES finite field arithmetic.
+- 90 canonical Groebner basis comparisons
+- 30 affine algebraic point-set comparisons
+- 15 additional symbolic algebra test cases
+
+Exact polynomial representations are compared
+using consistent variable and monomial orderings.
+
+Finite-field validation includes exhaustive
+arithmetic comparisons, Frobenius automorphisms,
+field trace and norm, irreducible polynomials,
+and independent AES finite-field arithmetic.
+
+Agreement between computational engines provides
+additional evidence for the selected test cases,
+but does not constitute formal verification.
+
+## Computational Benchmarks
+
+The permanent benchmark compares:
+
+- SageMath with Singular
+- SymPy Buchberger
+- SymPy F5B
+
+Four polynomial systems are evaluated with
+two warmup runs and five measured repetitions
+per system and engine.
+
+### Run the Benchmark
+
+```bash
+uv run --locked python \
+    benchmarks/benchmark_groebner_bases.py \
+    --warmups 2 \
+    --repeats 5 \
+    --output results/benchmarks/groebner.json
+```
+
+### Recorded Benchmark Results
+
+Median execution times in milliseconds:
+
+| System | Singular | Buchberger | F5B |
+|---|---:|---:|---:|
+| Basic | 0.3118 | 0.1412 | 0.1513 |
+| Cyclic-3 | 0.3086 | 0.2086 | 0.2170 |
+| Katsura-2 | 0.3140 | 0.4522 | 0.4291 |
+| Nonlinear | 0.3176 | 0.6345 | 0.7419 |
+
+Recorded measured computations: 60.
+
+Exact canonical basis agreement was verified
+for the selected polynomial systems.
+
+These measurements describe one local experiment.
+They do not establish general algorithmic superiority.
+
+See [Benchmark Methodology](docs/benchmark_methodology.md)
+for experimental configuration and limitations.
+
+## Research Notebooks
+
+The laboratory includes a Jupyter notebook
+for mathematical environment validation.
+
+Register the project-specific kernel:
+
+```bash
+uv run --locked python -m ipykernel install \
+    --user \
+    --name mathematics \
+    --display-name "Mathematics | Python 3.12"
+```
+
+With JupyterLab installed separately:
+
+```bash
+jupyter-lab --ip=127.0.0.1
+```
+
+Stored notebook outputs may reflect an earlier
+environment and should be re-executed before
+being used as current research evidence.
+
+## Documentation
+
+| Document | Description |
+|---|---|
+| [Algebraic Geometry](docs/algebraic_geometry.md) | Mathematical foundations and research modules |
+| [Test Coverage](docs/test_coverage.md) | Permanent mathematical validation inventory |
+| [Benchmark Methodology](docs/benchmark_methodology.md) | Experimental design and performance measurements |
+| [Reproducibility](docs/reproducibility.md) | Environment reconstruction and validation |
+| [Environment Manifest](docs/environment.txt) | Recorded software versions and SHA-256 fingerprints |
 
 ## Research Roadmap
 
@@ -130,29 +364,63 @@ polynomials, and independent AES finite field arithmetic.
 - [x] Abstract Algebra and Group Theory
 - [x] Computational Number Theory
 - [x] Finite Fields
-- [ ] Algebraic Geometry
+- [ ] Computational Algebraic Geometry
+  - [x] Multivariate Polynomial Rings
+  - [x] Ideal Operations
+  - [x] Groebner Bases
+  - [x] Affine Algebraic Varieties
+  - [ ] Projective Algebraic Varieties
+    - [x] Projective Spaces
+    - [x] Homogeneous Polynomials
+    - [x] Homogeneous Ideals
+    - [ ] Projective Algebraic Sets
+    - [ ] Homogenization and Dehomogenization
+    - [ ] Affine Charts
+    - [ ] Points at Infinity
+    - [ ] Projective Curves
+    - [ ] Finite-field Projective Varieties
+    - [ ] Projective Morphisms
+    - [ ] Cross-engine Verification
+  - [ ] Dimension and Coordinate Rings
+  - [ ] Singularities and Jacobian Criterion
+  - [ ] Elimination Theory
+  - [ ] Final Algebraic Geometry Validation
 - [ ] Elliptic Curves
 - [ ] Isogenies
 - [ ] Lattices and LLL
 - [ ] Classical Cryptography
-- [ ] Cross-library Verification
+- [ ] Expanded Cross-library Verification
 - [ ] Automated Validation Workflow
+- [ ] Clean-clone Reproducibility Validation
 
-## Reproducibility
+## Reproducibility and Scientific Limitations
 
-The Python environment is reproducible through uv.lock.
-External mathematical software must be installed separately.
+Python dependencies are managed through uv.lock.
+External mathematical runtimes must be provisioned
+and verified independently.
 
-## Research Disclaimer
+The current validation checkpoint was recorded
+on one Apple Silicon macOS environment.
 
-This repository is intended for mathematical research,
+Passing tests do not establish:
+
+- Correctness for arbitrary mathematical inputs
+- Formal verification of computer algebra systems
+- Complete mathematical domain coverage
+- Cross-platform reproducibility
+- General algorithm complexity guarantees
+- Production-grade cryptographic security
+
+The laboratory is intended for mathematical research,
 experimentation, and educational validation.
 
-Cryptographic experiments are not audited production-grade
-cryptographic implementations.
+## Author
 
-## Status
+Chiman Soltanian
 
-Active development.
+## Project Status
 
-Current milestone: 125 passing mathematical tests.
+Active research and development.
+
+Current recorded milestone: 404 passing mathematical tests,
+including 279 algebraic geometry test cases.

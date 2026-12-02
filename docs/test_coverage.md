@@ -1,0 +1,562 @@
+# Mathematical Test Coverage
+
+## 1. Overview
+
+This document describes the mathematical validation
+architecture of the Scientific Computing Laboratory.
+
+The objective is to establish reproducible computational
+validation through exact arithmetic, numerical accuracy
+checks, algebraic identities, exhaustive enumeration,
+and cross-engine comparisons.
+
+The current validation checkpoint was recorded on
+2026-12-02.
+
+## 2. Validation Summary
+
+| Metric | Value |
+|---|---:|
+| Permanent Python tests | 210 |
+| Permanent SageMath tests | 194 |
+| Total permanent tests | 404 |
+| Passing tests | 404 |
+| Failed tests in recorded regression | 0 |
+| Python test modules | 5 |
+| SageMath test modules | 7 |
+| Total test modules | 12 |
+| Compatible Python packages | 48 |
+| Permanent benchmark scripts | 1 |
+
+All 404 collected test cases passed in the recorded
+regression run.
+
+This is a test pass rate of 100 percent, not a
+measurement of source-code coverage or a proof of
+mathematical completeness.
+
+## 3. Mathematical Domain Coverage
+
+| Mathematical domain | Test cases |
+|---|---:|
+| Numerical linear algebra | 15 |
+| Symbolic mathematics | 20 |
+| Abstract algebra and group theory | 25 |
+| Computational number theory | 25 |
+| Finite fields | 40 |
+| Computational algebraic geometry | 279 |
+| Total | 404 |
+
+Algebraic geometry represents approximately 69.1
+percent of the currently collected test cases.
+
+The distribution reflects the current development
+focus rather than the relative importance of the
+mathematical disciplines.
+
+## 4. Python Test Inventory
+
+The Python environment uses pytest for test collection,
+parameterization, execution, and regression reporting.
+
+| Test module | Tests |
+|---|---:|
+| [test_algebraic_geometry.py](../tests/test_algebraic_geometry.py) | 135 |
+| [test_finite_fields.py](../tests/test_finite_fields.py) | 15 |
+| [test_number_theory.py](../tests/test_number_theory.py) | 25 |
+| [test_numerical_linear_algebra.py](../tests/test_numerical_linear_algebra.py) | 15 |
+| [test_symbolic_mathematics.py](../tests/test_symbolic_mathematics.py) | 20 |
+| Total | 210 |
+
+## 5. SageMath Test Inventory
+
+SageMath tests use the standard Python unittest
+framework within the SageMath runtime.
+
+| Test module | Tests |
+|---|---:|
+| [test_abstract_algebra.py](../sage_tests/test_abstract_algebra.py) | 25 |
+| [test_affine_varieties.py](../sage_tests/test_affine_varieties.py) | 30 |
+| [test_finite_fields.py](../sage_tests/test_finite_fields.py) | 25 |
+| [test_groebner_bases.py](../sage_tests/test_groebner_bases.py) | 35 |
+| [test_ideal_operations.py](../sage_tests/test_ideal_operations.py) | 30 |
+| [test_multivariate_polynomials.py](../sage_tests/test_multivariate_polynomials.py) | 25 |
+| [test_projective_varieties.py](../sage_tests/test_projective_varieties.py) | 24 |
+| Total | 194 |
+
+## 6. Numerical Linear Algebra
+
+Test count: 15.
+
+Computational engines:
+
+- NumPy
+- SciPy
+- Native numerical linear algebra backends
+
+Validated mathematical operations include:
+
+- Matrix arithmetic
+- Determinants and inverses
+- Eigenvalues and eigenvectors
+- LU decomposition
+- QR decomposition
+- Cholesky decomposition
+- Singular value decomposition
+- Linear system solving
+- Sparse matrix computation
+- Matrix conditioning
+- Numerical sensitivity
+- Krylov subspace construction
+- Conjugate gradient methods
+- GMRES
+
+Numerical validation uses approximate equality
+and appropriate floating-point tolerances.
+
+The reference tolerances used in the numerical
+linear algebra suite are
+
+$$
+\mathrm{rtol}=10^{-10},
+\qquad
+\mathrm{atol}=10^{-12}.
+$$
+
+For scalar comparisons, a common tolerance condition is
+
+$$
+|a-b|
+\leq
+\mathrm{atol}+\mathrm{rtol}|b|.
+$$
+
+Numerical tests must not be interpreted as exact
+symbolic proofs.
+
+## 7. Symbolic Mathematics
+
+Test count: 20.
+
+Primary computational engine: SymPy.
+
+Validated operations include:
+
+- Exact rational arithmetic
+- Arbitrary-precision integers
+- Symbolic simplification
+- Polynomial expansion and factorization
+- Polynomial division
+- Polynomial greatest common divisors
+- Exact roots and equation solving
+- Symbolic differentiation
+- Symbolic integration
+- Limits
+- Taylor expansions
+- Exact matrix arithmetic
+- Symbolic eigenvalues
+- Ordinary differential equations
+
+Symbolic validation uses exact mathematical values
+where supported by the coefficient domain.
+
+## 8. Abstract Algebra and Group Theory
+
+Test count: 25.
+
+Primary computational environment: SageMath.
+
+Validated mathematical structures include:
+
+- Cyclic groups
+- Symmetric groups
+- Alternating groups
+- Dihedral groups
+- Subgroups and normal subgroups
+- Quotient groups
+- Group homomorphisms
+- Group isomorphisms
+- Group actions
+- Sylow subgroups
+- Modular rings
+- Polynomial quotient rings
+
+Representative mathematical identities include
+Lagrange's theorem:
+
+$$
+|G|=[G:H]|H|.
+$$
+
+The orbit-stabilizer theorem:
+
+$$
+|G|=|\operatorname{Orb}(x)|
+|\operatorname{Stab}(x)|.
+$$
+
+And the first isomorphism theorem:
+
+$$
+G/\ker(\varphi)
+\cong
+\operatorname{im}(\varphi).
+$$
+
+These identities are computationally verified for
+selected finite algebraic structures.
+
+## 9. Computational Number Theory
+
+Test count: 25.
+
+Computational engines include:
+
+- Native Python
+- GMPY2
+- SymPy
+- FLINT
+- PARI/GP
+
+Validated operations include:
+
+- Greatest common divisors
+- Bezout identities
+- Least common multiples
+- Modular arithmetic
+- Modular inverses
+- Modular exponentiation
+- Primality testing
+- Integer factorization
+- Euler's totient function
+- Chinese remainder theorem
+- Fermat's little theorem
+- Euler's theorem
+- Primitive roots
+- Multiplicative orders
+- Legendre and Jacobi symbols
+- Quadratic residues
+- Integer square roots
+- Continued fractions
+- Diophantine equations
+
+Representative exact identities include
+
+$$
+ax+by=\gcd(a,b)
+$$
+
+and, for coprime a and n,
+
+$$
+a^{\varphi(n)}\equiv1\pmod n.
+$$
+
+Cross-library comparisons provide additional
+validation for selected arithmetic operations.
+
+## 10. Finite Fields
+
+Total test count: 40.
+
+| Environment | Tests |
+|---|---:|
+| Python | 15 |
+| SageMath | 25 |
+
+The finite field module validates arithmetic over
+prime fields and extension fields.
+
+Representative fields include
+
+$$
+\mathbb{F}_{17},
+\mathbb{F}_{101},
+\mathbb{F}_{257},
+$$
+
+and
+
+$$
+\mathbb{F}_{2^8},
+\mathbb{F}_{3^4},
+\mathbb{F}_{5^4},
+\mathbb{F}_{7^2}.
+$$
+
+Validated properties include:
+
+- Field addition and multiplication
+- Additive and multiplicative identities
+- Additive and multiplicative inverses
+- Distributivity
+- Irreducible polynomial construction
+- Extension field arithmetic
+- Frobenius automorphisms
+- Fixed fields
+- Field trace
+- Field norm
+- Independent AES finite field arithmetic
+
+For a finite field with q elements,
+
+$$
+a^q=a
+$$
+
+for every field element a.
+
+For nonzero elements,
+
+$$
+a^{q-1}=1.
+$$
+
+For the extension of degree m over a field with p
+elements, the trace and norm are
+
+$$
+\operatorname{Tr}(a)
+=
+\sum_{i=0}^{m-1}a^{p^i},
+$$
+
+and
+
+$$
+\operatorname{N}(a)
+=
+\prod_{i=0}^{m-1}a^{p^i}.
+$$
+
+The earlier finite field validation milestone
+included 218614 pair comparisons across selected
+arithmetic engines and field configurations.
+
+This count represents comparison operations,
+not distinct field-element pairs or collected tests.
+
+AES field arithmetic is included for mathematical
+validation and is not an audited cryptographic
+implementation.
+
+## 11. Computational Algebraic Geometry
+
+Total test count: 279.
+
+| Component | Tests |
+|---|---:|
+| Multivariate polynomial rings | 25 |
+| Ideal operations | 30 |
+| Groebner bases | 35 |
+| Affine varieties | 30 |
+| Foundational projective geometry | 24 |
+| SymPy and cross-engine validation | 135 |
+| Total | 279 |
+
+The Python algebraic geometry module contains:
+
+| Validation category | Tests |
+|---|---:|
+| Symbolic polynomial and ideal operations | 15 |
+| Cross-engine Groebner bases | 90 |
+| Cross-engine affine point sets | 30 |
+| Total | 135 |
+
+The Groebner basis comparison matrix consists of
+six polynomial systems, three monomial orderings,
+and five coefficient fields.
+
+The affine comparison matrix consists of six
+polynomial systems over five prime fields.
+
+Exact mathematical results are compared through
+canonical representations and exact point sets.
+
+Projective geometry coverage currently includes
+projective space, homogeneous polynomials,
+and homogeneous ideals.
+
+The remaining projective geometry modules are
+under development.
+
+See [Computational Algebraic Geometry](algebraic_geometry.md)
+for mathematical definitions, algorithms, detailed
+validation scope, and research limitations.
+
+## 12. Validation Methodology
+
+### 12.1 Exact Mathematical Validation
+
+Exact arithmetic is preferred when the mathematical
+problem admits an exact representation.
+
+Examples include integers, rational numbers,
+finite field elements, polynomial coefficients,
+and exact algebraic identities.
+
+### 12.2 Numerical Validation
+
+Floating-point computations use numerical
+tolerances and appropriate reference values.
+
+Numerical accuracy depends on the conditioning
+of the problem, floating-point precision, and
+the numerical algorithm.
+
+### 12.3 Algebraic Identity Validation
+
+Selected mathematical structures are validated
+through defining identities, invariants, and
+structural properties.
+
+### 12.4 Exhaustive Enumeration
+
+For computationally manageable finite structures,
+the framework enumerates elements or coordinate
+pairs to verify selected mathematical properties.
+
+Exhaustive enumeration over a small finite field
+does not establish correctness for arbitrary
+field sizes.
+
+### 12.5 Cross-engine Verification
+
+Selected computations are independently evaluated
+using multiple computational engines.
+
+Agreement is checked through exact arithmetic,
+canonical representations, mathematical identities,
+or numerical tolerances as appropriate.
+
+Cross-engine verification is not equivalent to
+formal verification.
+
+### 12.6 Regression Testing
+
+Permanent tests are executed after changes to
+the research environment.
+
+Regression testing helps detect unintended
+changes in previously validated computations.
+
+## 13. Running the Test Suites
+
+Execute all commands from the repository root.
+
+### Python test collection
+
+```bash
+uv run --locked pytest tests --collect-only -q
+```
+
+### Python regression
+
+```bash
+uv run --locked pytest tests -q -W error
+```
+
+### SageMath regression
+
+```bash
+sage -python -m unittest discover -s sage_tests
+```
+
+### Detailed SageMath regression
+
+```bash
+sage -python -m unittest discover -s sage_tests -v
+```
+
+### Code quality
+
+```bash
+uv run --locked ruff check tests sage_tests benchmarks
+```
+
+### Dependency integrity
+
+```bash
+uv pip check
+```
+
+The Python and SageMath test directories are
+executed separately because they depend on
+different mathematical runtimes.
+
+## 14. Recorded Regression Results
+
+The recorded full regression produced:
+
+| Validation | Result |
+|---|---|
+| Python regression | 210 passed |
+| SageMath regression | 194 passed |
+| Ruff lint checks | Passed |
+| Python dependency integrity | 48 compatible packages |
+| Benchmark basis verification | Passed |
+
+Representative execution times from the recorded
+environment were:
+
+| Test suite | Time |
+|---|---:|
+| Python regression | 2.21 seconds |
+| SageMath regression | 2.761 seconds |
+
+These times describe a specific local execution
+and are not guaranteed performance targets.
+
+## 15. Benchmark Separation
+
+Performance benchmarks are maintained separately
+from mathematical correctness tests.
+
+The Groebner basis benchmark performs 60 measured
+computations under the recorded configuration.
+
+These computations are not included in the
+404-test regression count.
+
+See [Benchmark Methodology](benchmark_methodology.md).
+
+## 16. Coverage Limitations
+
+The term test coverage in this document refers
+to the mathematical topics and collected test
+cases included in the validation framework.
+
+No line-coverage or branch-coverage percentage
+has been established.
+
+A single collected test may contain multiple
+assertions, subtests, loops, or exhaustive
+enumeration operations.
+
+Passing tests do not establish correctness for
+all mathematical inputs.
+
+The current laboratory does not provide:
+
+- Formal verification of computer algebra systems
+- Exhaustive validation over arbitrary fields
+- General algorithm complexity guarantees
+- Complete projective algebraic geometry coverage
+- Audited production cryptographic implementations
+
+Additional mathematical modules and automated
+validation workflows remain under development.
+
+## 17. Future Validation Modules
+
+- Completion of projective algebraic geometry
+- Dimension theory and coordinate rings
+- Singularities and Jacobian criterion
+- Elimination theory
+- Elliptic curves
+- Isogenies
+- Lattices and LLL reduction
+- Classical cryptography
+- Expanded cross-library verification
+- Automated regression workflows
+- Reproducibility checks from clean clones

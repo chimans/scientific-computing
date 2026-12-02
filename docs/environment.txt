@@ -1,0 +1,89 @@
+SCIENTIFIC COMPUTING LABORATORY
+Computational Environment Manifest
+=================================================================
+
+Recorded UTC: 2026-12-02T14:15:12.026601+00:00
+
+[Hardware]
+Model: Mac16,13
+Processor: Apple M4
+Architecture: arm64
+Memory bytes: 17179869184
+
+[Operating System]
+ProductName:		macOS
+ProductVersion:		15.7.9
+BuildVersion:		24G830
+
+[Development Tools]
+git version 2.56.1
+Homebrew 7.0.18
+uv 0.13.12 (Homebrew 2026-12-01 aarch64-apple-darwin)
+Apple clang version 17.0.0 (clang-1700.0.13.5)
+Target: arm64-apple-darwin24.6.0
+Thread model: posix
+InstalledDir: /Library/Developer/CommandLineTools/usr/bin
+
+[Python Runtime]
+Implementation: CPython
+Version: 3.12.16
+Architecture: arm64
+
+[Python Dependencies]
+numpy: 2.5.5
+scipy: 1.18.1
+matplotlib: 3.11.2
+pandas: 3.1.2
+sympy: 1.14.0
+mpmath: 1.3.0
+gmpy2: 2.3.2
+python-flint: 0.9.0
+ipykernel: 7.4.0
+pytest: 9.2.0
+ruff: 0.17.6
+
+[Homebrew Mathematical Libraries]
+flint 3.6.0
+gmp 6.3.0
+libmpc 1.4.1
+mpfr 4.2.2
+pari 2.19.1
+
+[PARI/GP]
+GP/PARI CALCULATOR Version 2.19.1 (released)
+         arm64 running darwin (aarch64/GMP-6.3.0 kernel) 64-bit version
+      compiled: Nov 14 2026, Apple clang version 17.0.0 (clang-1700.6.4.2)
+                           threading engine: pthread
+                (readline v8.3 disabled, extended help enabled)
+
+[SageMath Runtime]
+SageMath version 10.9, Release Date: 2026-05-04
+SageMath: 10.9
+Python: 3.14.3
+Architecture: arm64
+Polynomial backend smoke test: PASSED
+
+[Native Python Mathematical Backends]
+GMP: GMP 6.3.0
+MPFR: MPFR 4.2.2
+MPC: MPC 1.4.1
+Python-FLINT: 0.9.0
+
+[Reproducibility Files]
+.python-version: SHA256=7b55f8e67b5623c4bef3fa691288da9437d79d3aba156de48d481db32ac7d16d
+pyproject.toml: SHA256=2147010c1bd99d0e7e553c0dab24da89c9bf5d4ec346eeaa4b7b15f09f90449a
+uv.lock: SHA256=86546db49505fe0d38ded4d5979b32200637990ce54264761e35425506dffe0b
+
+[Recorded Validation Milestone]
+Python tests: 210
+SageMath tests: 194
+Total tests: 404
+Algebraic geometry tests: 279
+Measured benchmark computations: 60
+
+[Scope]
+Python dependencies are locked through uv.lock.
+External runtimes must be installed separately.
+SageMath uses its own bundled dependencies.
+This manifest records one validated configuration.
+Cross-platform reproducibility is not yet established.
