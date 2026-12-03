@@ -10,8 +10,8 @@ The implementation combines exact symbolic computation,
 finite field arithmetic, independent computational engines,
 and automated mathematical validation.
 
-The current checkpoint contains 1289 algebraic geometry
-test cases within a laboratory-wide suite of 1414 tests.
+The current checkpoint contains 1329 algebraic geometry
+test cases within a laboratory-wide suite of 1454 tests.
 
 ## 2. Research Objectives
 
@@ -1063,7 +1063,8 @@ of defining ideals, schemes, or scheme-theoretic multiplicities.
 
 Permanent cross-engine radical, quotient ring, and
 nilpotency verification is implemented for selected
-monomial ideals. Primary decomposition, characteristic-dependent
+monomial ideals. Selected primary decomposition tests are
+also implemented. Characteristic-dependent
 multiplicities, Frobenius, separability, Groebner bases,
 ideal membership, and serialization tests remain under development.
 
@@ -1080,7 +1081,8 @@ ideal membership, and serialization tests remain under development.
 | SymPy and cross-engine validation | 135 |
 | Projective cross-engine infrastructure | 664 |
 | Reduced structure cross-engine verification | 266 |
-| Total | 1289 |
+| Primary decomposition and embedded components | 40 |
+| Total | 1329 |
 
 These counts represent collected test cases.
 
@@ -1166,7 +1168,7 @@ uv pip check
 ```
 
 The recorded checkpoint contains 1140 passing Python
-tests and 274 passing SageMath tests.
+tests and 314 passing SageMath tests.
 
 ## 8. Algorithm Benchmarking
 
@@ -1444,9 +1446,124 @@ powers up to exponent eight and exact radical membership.
 These tests do not establish a general algorithm for
 arbitrary radical ideals or nilpotency indices.
 
-Primary decomposition, embedded associated primes,
-and geometric reducedness over imperfect fields require
-additional permanent validation.
+Selected primary decompositions and embedded associated
+primes are now covered by a dedicated SageMath module.
+General primary decomposition and geometric reducedness
+over imperfect fields require further validation.
 
 Cross-engine agreement does not constitute a formal
 proof of correctness for either computational engine.
+
+### Primary decomposition and embedded components
+
+For an ideal $I$ in a Noetherian polynomial ring,
+a primary decomposition has the form
+
+$$
+I = \bigcap_{i=1}^{r} Q_i,
+$$
+
+where each $Q_i$ is a primary ideal.
+
+The radical of each primary component is prime.
+In an irredundant primary decomposition with distinct
+radicals, these radicals are the associated primes of
+the quotient ring.
+
+Minimal associated primes correspond to minimal
+irreducible components of the underlying algebraic set.
+Embedded associated primes contain another associated
+prime strictly.
+
+#### Validated ideal structures
+
+The permanent suite considers the following ideals
+in the polynomial ring $K[x,y,z]$.
+
+| Structure | Ideal |
+|---|---|
+| Prime line | $(x)$ |
+| Triple line | $(x^3)$ |
+| Two lines | $(xy)$ |
+| Repeated components | $(x^2y^3)$ |
+| Primary point | $(x^2,y^3)$ |
+| Embedded point | $(x^2,xy)$ |
+| Embedded affine origin | $(x^2,xy,xz)$ |
+| Mixed dimensions | $(xy,xz)$ |
+
+For example,
+
+$$
+(x^2,xy)=(x)\cap(x^2,y).
+$$
+
+The associated primes are $(x)$ and $(x,y)$.
+Only $(x)$ is minimal.
+
+The residue class of $x$ is nonzero and nilpotent,
+and its annihilator is the embedded prime $(x,y)$.
+
+For the embedded affine origin,
+
+$$
+(x^2,xy,xz)=(x)\cap(x^2,y,z).
+$$
+
+The irrelevant ideal $(x,y,z)$ is an embedded
+associated prime of the affine cone. It does not
+represent a projective point.
+
+Saturation by the irrelevant ideal removes this
+embedded affine origin.
+
+#### Permanent validation inventory
+
+| Test class | Methods |
+|---|---:|
+| TestPrimaryDecomposition | 8 |
+| TestAssociatedAndMinimalPrimes | 8 |
+| TestEmbeddedComponents | 8 |
+| TestExactIdealReconstruction | 8 |
+| TestPrimaryComponentValidation | 8 |
+| Total | 40 |
+
+Each test method evaluates seven coefficient fields.
+The resulting 280 subtest configurations are included
+within the 40 collected unittest methods.
+
+The suite validates:
+
+- Primary components and their prime radicals.
+- Associated and minimal prime classification.
+- Embedded prime annihilator witnesses.
+- Nilpotent and zero-divisor witnesses.
+- Irrelevant saturation.
+- Exact reconstruction by ideal intersection.
+- Independent monomial reconstruction oracles.
+- Irredundancy and distinct component radicals.
+
+#### Execution and scientific limitations
+
+Permanent module:
+
+[sage_tests/test_primary_decomposition.py](../sage_tests/test_primary_decomposition.py)
+
+```bash
+sage -python -m unittest discover \
+    -s sage_tests \
+    -p test_primary_decomposition.py -v
+```
+
+Recorded result: 40 tests passed in 13.457 seconds.
+
+Embedded primary components need not be unique.
+The tests therefore validate mathematical properties
+and exact reconstruction rather than requiring a
+particular representation of every embedded component.
+
+The independent reconstruction oracle is restricted
+to monomial ideals. General primary decomposition
+is performed by SageMath and its computational backend.
+
+These tests do not establish universal correctness
+of primary decomposition algorithms.

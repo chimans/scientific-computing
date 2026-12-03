@@ -18,17 +18,17 @@ The current validation checkpoint was recorded on
 | Metric | Value |
 |---|---:|
 | Permanent Python tests | 1140 |
-| Permanent SageMath tests | 274 |
-| Total permanent tests | 1414 |
-| Passing tests | 1414 |
+| Permanent SageMath tests | 314 |
+| Total permanent tests | 1454 |
+| Passing tests | 1454 |
 | Failed tests in recorded regression | 0 |
 | Python test modules | 7 |
-| SageMath test modules | 8 |
+| SageMath test modules | 9 |
 | Total test modules | 15 |
 | Compatible Python packages | 48 |
 | Permanent benchmark scripts | 1 |
 
-All 1414 collected test cases passed in the recorded
+All 1454 collected test cases passed in the recorded
 regression run.
 
 This is a test pass rate of 100 percent, not a
@@ -44,10 +44,10 @@ mathematical completeness.
 | Abstract algebra and group theory | 25 |
 | Computational number theory | 25 |
 | Finite fields | 40 |
-| Computational algebraic geometry | 1289 |
-| Total | 1414 |
+| Computational algebraic geometry | 1329 |
+| Total | 1454 |
 
-Algebraic geometry represents approximately 91.2
+Algebraic geometry represents approximately 91.4
 percent of the currently collected test cases.
 
 The distribution reflects the current development
@@ -85,7 +85,8 @@ framework within the SageMath runtime.
 | [test_multivariate_polynomials.py](../sage_tests/test_multivariate_polynomials.py) | 25 |
 | [test_projective_algebraic_sets.py](../sage_tests/test_projective_algebraic_sets.py) | 80 |
 | [test_projective_varieties.py](../sage_tests/test_projective_varieties.py) | 24 |
-| Total | 274 |
+| [test_primary_decomposition.py](../sage_tests/test_primary_decomposition.py) | 40 |
+| Total | 314 |
 
 ## 6. Numerical Linear Algebra
 
@@ -358,7 +359,8 @@ Total test count: 787.
 | SymPy and cross-engine validation | 135 |
 | Projective cross-engine infrastructure | 664 |
 | Reduced structure cross-engine verification | 266 |
-| Total | 1289 |
+| Primary decomposition and embedded components | 40 |
+| Total | 1329 |
 
 The Python algebraic geometry module contains:
 
@@ -615,7 +617,7 @@ The recorded full regression produced:
 | Validation | Result |
 |---|---|
 | Python regression | 1140 passed |
-| SageMath regression | 274 passed |
+| SageMath regression | 314 passed |
 | Ruff lint checks | Passed |
 | Python dependency integrity | 48 compatible packages |
 | Benchmark basis verification | Passed |
@@ -640,7 +642,7 @@ The Groebner basis benchmark performs 60 measured
 computations under the recorded configuration.
 
 These computations are not included in the
-1414-test regression count.
+1454-test regression count.
 
 See [Benchmark Methodology](benchmark_methodology.md).
 
@@ -728,3 +730,47 @@ general primary decomposition, geometric reducedness,
 or universal correctness of the computational engines.
 
 Recorded targeted regression: 266 passed in 10.02 seconds.
+
+## Primary Decomposition Test Inventory
+
+The dedicated SageMath module contains five test
+classes and 40 permanent unittest methods.
+
+| Validation category | Methods | Configurations |
+|---|---:|---:|
+| Primary decomposition | 8 | 56 |
+| Associated and minimal primes | 8 | 56 |
+| Embedded components | 8 | 56 |
+| Exact ideal reconstruction | 8 | 56 |
+| Primary component validation | 8 | 56 |
+| Total | 40 | 280 |
+
+Coefficient fields: QQ and GF(p), where
+p is 2, 3, 5, 7, 17, or 101.
+
+The mathematical configurations are unittest subtests,
+not additional collected test methods.
+
+Recorded targeted regression: 40 tests passed
+in 13.457 seconds.
+
+Recorded full regression:
+
+| Suite | Passing tests | Time (seconds) |
+|---|---:|---:|
+| Python | 1140 | 27.660 |
+| SageMath | 314 | 19.892 |
+| Total | 1454 | 47.552 |
+
+All 23 source files checked by Ruff passed
+the recorded formatting validation.
+
+The algebraic geometry suite contains 1329 tests,
+representing approximately 91.40 percent of the
+total test inventory. This is a test distribution
+metric, not a source-code coverage measurement.
+
+The primary decomposition suite uses exact mathematical
+oracles for selected structures and native SageMath
+operations. It does not provide an independent general
+primary decomposition engine.

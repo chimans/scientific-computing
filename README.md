@@ -4,7 +4,7 @@
 ![Python](https://img.shields.io/badge/Python-3.12.16-blue)
 ![SageMath](https://img.shields.io/badge/SageMath-10.9-orange)
 ![Architecture](https://img.shields.io/badge/architecture-ARM64-lightgrey)
-![Validation](https://img.shields.io/badge/recorded_tests-1414_passed-brightgreen)
+![Validation](https://img.shields.io/badge/recorded_tests-1454_passed-brightgreen)
 
 A computational mathematics research laboratory focused on
 exact algebra, numerical computation, algebraic geometry,
@@ -35,16 +35,16 @@ and documented computational experiments.
 | Abstract Algebra and Group Theory | 25 |
 | Computational Number Theory | 25 |
 | Finite Fields | 40 |
-| Algebraic Geometry | 1289 |
-| **Total** | **1414** |
+| Algebraic Geometry | 1329 |
+| **Total** | **1454** |
 
 ### Test Execution Environments
 
 | Runtime | Framework | Passing tests |
 |---|---|---:|
 | Python 3.12.16 | pytest | 1140 |
-| SageMath 10.9 | unittest | 274 |
-| **Total** | | **1414** |
+| SageMath 10.9 | unittest | 314 |
+| **Total** | | **1454** |
 
 These counts describe the recorded local validation
 checkpoint, not a continuous integration result.
@@ -52,7 +52,7 @@ checkpoint, not a continuous integration result.
 ## Computational Algebraic Geometry
 
 The current algebraic geometry module contains
-1289 permanent mathematical test cases.
+1329 permanent mathematical test cases.
 
 | Research module | Tests |
 |---|---:|
@@ -65,7 +65,8 @@ The current algebraic geometry module contains
 | SymPy and Cross-engine Verification | 135 |
 | Projective Cross-engine Infrastructure | 664 |
 | Reduced Structure Cross-engine Verification | 266 |
-| **Total** | **1289** |
+| Primary Decomposition and Embedded Components | 40 |
+| **Total** | **1329** |
 
 Validated topics include:
 
@@ -157,12 +158,52 @@ Projective algebraic geometry remains under development.
 Permanent projective point-set and ideal-operation comparisons
 are now implemented. Cross-engine radical, quotient ring,
 and nilpotency tests are also implemented for selected
-monomial ideals. Primary decomposition, characteristic-dependent
+monomial ideals. Primary decomposition is implemented for
+selected ideal structures. Characteristic-dependent
 multiplicities, Frobenius, separability, Groebner basis,
 ideal-membership, and serialization tests remain under development.
 
 See [Computational Algebraic Geometry](docs/algebraic_geometry.md)
 for mathematical foundations and detailed research scope.
+
+### Primary Decomposition and Embedded Components
+
+The dedicated SageMath module contains 40 permanent
+unittest methods evaluated over seven coefficient fields:
+QQ and GF(p) for p in {2, 3, 5, 7, 17, 101}.
+
+| Validation category | Tests |
+|---|---:|
+| Primary decomposition | 8 |
+| Associated and minimal primes | 8 |
+| Embedded components | 8 |
+| Exact ideal reconstruction | 8 |
+| Primary component validation | 8 |
+| Total | 40 |
+
+The suite evaluates 280 mathematical configurations
+through unittest subtests. These configurations are not
+counted as additional collected test methods.
+
+Validation includes exact ideal reconstruction,
+primary component properties, prime radicals,
+associated and minimal primes, embedded components,
+annihilator witnesses, saturation, and irredundancy.
+
+Independent monomial least-common-multiple computations
+provide exact reconstruction oracles for selected examples.
+
+See [Primary Decomposition Tests](sage_tests/test_primary_decomposition.py).
+
+Run the dedicated module with:
+
+```bash
+sage -python -m unittest discover     -s sage_tests     -p test_primary_decomposition.py -v
+```
+
+The recorded targeted regression passed all 40 tests.
+The suite validates selected structures rather than
+a general primary decomposition implementation.
 
 ## Computational Architecture
 
@@ -243,6 +284,7 @@ scientific-computing/
 │   ├── test_groebner_bases.py
 │   ├── test_ideal_operations.py
 │   ├── test_multivariate_polynomials.py
+│   ├── test_primary_decomposition.py
 │   ├── test_projective_algebraic_sets.py
 │   └── test_projective_varieties.py
 ├── tests/
@@ -323,7 +365,7 @@ sage -python -m unittest discover -s sage_tests -v
 Recorded result:
 
 ```text
-Ran 274 tests
+Ran 314 tests
 OK
 ```
 
@@ -532,5 +574,5 @@ Chiman Soltanian
 
 Active research and development.
 
-Current recorded milestone: 1414 passing mathematical tests,
-including 1289 algebraic geometry test cases.
+Current recorded milestone: 1454 passing mathematical tests,
+including 1329 algebraic geometry test cases.

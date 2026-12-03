@@ -147,7 +147,7 @@ sage -python -m unittest discover -s sage_tests
 
 Expected checkpoint result:
 
-    Ran 274 tests
+    Ran 314 tests
     OK
 
 ### 8.3 Combined Validation
@@ -157,8 +157,8 @@ The recorded checkpoint contains:
 | Test suite | Tests |
 |---|---:|
 | Python | 1140 |
-| SageMath | 274 |
-| Total | 1414 |
+| SageMath | 314 |
+| Total | 1454 |
 
 These counts describe the current research checkpoint.
 
@@ -167,6 +167,31 @@ modules are implemented.
 
 See [Mathematical Test Coverage](test_coverage.md)
 for detailed validation scope.
+
+### 8.4 Primary Decomposition Validation
+
+Execute the dedicated SageMath module:
+
+```bash
+sage -python -m unittest discover     -s sage_tests     -p test_primary_decomposition.py -v
+```
+
+Expected checkpoint result:
+
+    Ran 40 tests
+    OK
+
+The module evaluates 280 mathematical configurations
+through 40 unittest methods over seven coefficient fields.
+
+The recorded full regression passed 1140 Python tests
+and 314 SageMath tests, for a total of 1454 tests.
+
+The combined full regression time was 47.552 seconds
+on the recorded Apple M4 environment.
+
+Execution times are environment-dependent observations,
+not reproducibility requirements or performance guarantees.
 
 ## 9. Code Quality
 
