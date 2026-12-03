@@ -708,3 +708,481 @@ def test_exact_rational_projective_points(coordinates, expected):
         scaled = tuple(scale * value for value in coordinates)
 
         assert normalize_projective(scaled, 0) == expected
+
+
+# Projective union and intersection validation
+
+IDEAL_PAIRS = {
+    "two_lines": (("x",), ("y",)),
+    "line_and_conic": (("z",), ("x*z-y**2",)),
+    "secant_and_conic": (("x-z",), ("x*z-y**2",)),
+    "tangent_and_conic": (("x",), ("x*z-y**2",)),
+    "external_and_conic": (("x+z",), ("x*z-y**2",)),
+    "nonreduced_lines": (("x",), ("x**2",)),
+    "line_and_point": (("x",), ("x", "y")),
+    "zero_ideal": (("0",), ("x",)),
+    "unit_ideal": (("1",), ("x",)),
+    "coordinate_points": (("x", "y"), ("y", "z")),
+    "repeated_components": (("x**2*y",), ("x*y**2",)),
+    "identical_ideals": (("x", "y"), ("x", "y")),
+}
+
+IDEAL_PAIR_CONFIGURATIONS = tuple((p, name) for p in DOMAINS for name in IDEAL_PAIRS)
+
+POINT_OPERATION_PAIRS = tuple(IDEAL_PAIRS)[:9]
+
+POINT_OPERATION_CONFIGURATIONS = tuple(
+    (p, name) for p in PRIMES for name in POINT_OPERATION_PAIRS
+)
+
+
+def ideal_pair_id(p, name):
+    """Return a stable ideal-pair identifier."""
+    field = "QQ" if p == 0 else f"GF({p})"
+    return f"{field}/{name}"
+
+
+def parse_ideal_generators(expressions, p):
+    """Parse homogeneous generators over an exact field."""
+    generators = tuple(
+        sp.Poly(
+            sp.sympify(
+                expression,
+                locals={"x": X, "y": Y, "z": Z},
+            ),
+            *VARIABLES,
+            domain=coefficient_domain(p),
+        ).as_expr()
+        for expression in expressions
+    )
+
+    assert all(
+        polynomial.is_zero or polynomial.is_homogeneous
+        for polynomial in (
+            sp.Poly(
+                generator,
+                *VARIABLES,
+                domain=coefficient_domain(p),
+            )
+            for generator in generators
+        )
+    )
+
+    return generators
+
+
+def exact_ideal_basis(generators, p):
+    """Compute a reduced lexicographic Groebner basis."""
+    return sp.groebner(
+        generators,
+        *VARIABLES,
+        domain=coefficient_domain(p),
+        order="lex",
+    )
+
+
+def intersect_ideal_generators(left, right, p):
+    """Compute an ideal intersection by elimination."""
+    t = sp.Dummy("t")
+
+    auxiliary_generators = [t * generator for generator in left] + [
+        (1 - t) * generator for generator in right
+    ]
+
+    elimination_basis = sp.groebner(
+        auxiliary_generators,
+        t,
+        *VARIABLES,
+        domain=coefficient_domain(p),
+        order="lex",
+    )
+
+    return tuple(
+        polynomial for polynomial in elimination_basis if not polynomial.has(t)
+    )
+
+
+def sympy_ideal_operations(left, right, p):
+    """Compute exact ideal sums, intersections, and products."""
+    return {
+        "left": exact_ideal_basis(left, p),
+        "right": exact_ideal_basis(right, p),
+        "sum": exact_ideal_basis(left + right, p),
+        "intersection": exact_ideal_basis(
+            intersect_ideal_generators(left, right, p),
+            p,
+        ),
+        "product": exact_ideal_basis(
+            [first * second for first in left for second in right],
+            p,
+        ),
+    }
+
+
+def ideal_basis_is_subset(left, right):
+    """Check ideal inclusion using exact normal forms."""
+    return all(right.reduce(generator)[1] == 0 for generator in left)
+
+
+def ideal_operation_point_set(basis, p, candidates):
+    """Evaluate an ideal basis at every candidate point."""
+    terms = tuple(canonical_polynomial(polynomial, p) for polynomial in basis)
+
+    return {
+        point
+        for point in candidates
+        if all(
+            evaluate_modular_terms(polynomial, point, p) == 0 for polynomial in terms
+        )
+    }
+
+
+SAGE_IDEAL_OPERATION_WORKER = """
+import json
+import sys
+
+from sage.all import GF, QQ, PolynomialRing, ProjectiveSpace
+
+payload = json.load(sys.stdin)
+results = []
+rings = {}
+spaces = {}
+
+
+def canonical_basis(ideal, p):
+    basis = ideal.groebner_basis()
+
+    return sorted(
+        sorted(
+            [
+                list(map(int, exponents)),
+                str(coefficient)
+                if p == 0
+                else str(int(coefficient) % p),
+            ]
+            for exponents, coefficient in polynomial.dict().items()
+            if coefficient != 0
+        )
+        for polynomial in basis
+        if polynomial != 0
+    )
+
+
+def projective_points(ideal, space, p):
+    ring = space.coordinate_ring()
+
+    equations = [
+        ring(str(generator))
+        for generator in ideal.gens()
+    ]
+
+    scheme = space.subscheme(equations)
+    points = []
+
+    for point in scheme.rational_points():
+        coordinates = tuple(point)
+        pivot = next(value for value in coordinates if value)
+
+        points.append([
+            int(value / pivot) % p
+            for value in coordinates
+        ])
+
+    assert len(points) == len({
+        tuple(point) for point in points
+    })
+
+    return sorted(points)
+
+
+for case in payload:
+    p = case["p"]
+
+    if p not in rings:
+        field = QQ if p == 0 else GF(p)
+
+        rings[p] = PolynomialRing(
+            field,
+            names=("x", "y", "z"),
+            order="lex",
+        )
+
+    R = rings[p]
+
+    I = R.ideal([
+        R(expression)
+        for expression in case["left"]
+    ])
+
+    J = R.ideal([
+        R(expression)
+        for expression in case["right"]
+    ])
+
+    operations = {
+        "left": I,
+        "right": J,
+        "sum": I + J,
+        "intersection": I.intersection(J),
+        "product": I * J,
+    }
+
+    assert I + J == J + I
+    assert I.intersection(J) == J.intersection(I)
+    assert I * J == J * I
+
+    result = {
+        "id": case["id"],
+        "bases": {
+            name: canonical_basis(ideal, p)
+            for name, ideal in operations.items()
+        },
+        "points": {},
+    }
+
+    if case["compute_points"]:
+        if p not in spaces:
+            spaces[p] = ProjectiveSpace(
+                GF(p),
+                2,
+                names=("x", "y", "z"),
+            )
+
+        result["points"] = {
+            name: projective_points(
+                ideal,
+                spaces[p],
+                p,
+            )
+            for name, ideal in operations.items()
+        }
+
+    results.append(result)
+
+print(json.dumps(results))
+"""
+
+
+@pytest.fixture(scope="module")
+def sage_ideal_operation_results():
+    """Compute all ideal operations in one SageMath process."""
+    payload = [
+        {
+            "id": ideal_pair_id(p, name),
+            "p": p,
+            "left": IDEAL_PAIRS[name][0],
+            "right": IDEAL_PAIRS[name][1],
+            "compute_points": (p != 0 and name in POINT_OPERATION_PAIRS),
+        }
+        for p, name in IDEAL_PAIR_CONFIGURATIONS
+    ]
+
+    results = run_sage_worker(
+        SAGE_IDEAL_OPERATION_WORKER,
+        payload,
+    )
+
+    assert isinstance(results, list)
+    assert len(results) == len(payload)
+
+    indexed = {result["id"]: result for result in results}
+
+    assert len(indexed) == len(payload)
+    assert set(indexed) == {case["id"] for case in payload}
+
+    return indexed
+
+
+@pytest.fixture(scope="module")
+def sympy_ideal_operation_results():
+    """Cache exact SymPy ideal operations."""
+    results = {}
+
+    for p, name in IDEAL_PAIR_CONFIGURATIONS:
+        left, right = IDEAL_PAIRS[name]
+
+        results[ideal_pair_id(p, name)] = sympy_ideal_operations(
+            parse_ideal_generators(left, p),
+            parse_ideal_generators(right, p),
+            p,
+        )
+
+    return results
+
+
+@pytest.mark.parametrize(
+    ("p", "name"),
+    IDEAL_PAIR_CONFIGURATIONS,
+    ids=[ideal_pair_id(p, name) for p, name in IDEAL_PAIR_CONFIGURATIONS],
+)
+def test_projective_ideal_operations_cross_engine(
+    p,
+    name,
+    sympy_ideal_operation_results,
+    sage_ideal_operation_results,
+):
+    case_id = ideal_pair_id(p, name)
+
+    actual = sympy_ideal_operation_results[case_id]
+    expected = sage_ideal_operation_results[case_id]["bases"]
+
+    for operation in (
+        "left",
+        "right",
+        "sum",
+        "intersection",
+        "product",
+    ):
+        assert (
+            canonical_basis(
+                actual[operation],
+                p,
+            )
+            == expected[operation]
+        ), operation
+
+    assert ideal_basis_is_subset(
+        actual["product"],
+        actual["intersection"],
+    )
+
+    assert ideal_basis_is_subset(
+        actual["intersection"],
+        actual["left"],
+    )
+
+    assert ideal_basis_is_subset(
+        actual["intersection"],
+        actual["right"],
+    )
+
+    assert ideal_basis_is_subset(
+        actual["left"],
+        actual["sum"],
+    )
+
+    assert ideal_basis_is_subset(
+        actual["right"],
+        actual["sum"],
+    )
+
+
+@pytest.mark.parametrize(
+    ("p", "name"),
+    IDEAL_PAIR_CONFIGURATIONS,
+    ids=[ideal_pair_id(p, name) for p, name in IDEAL_PAIR_CONFIGURATIONS],
+)
+def test_projective_ideal_operation_commutativity(
+    p,
+    name,
+    sympy_ideal_operation_results,
+):
+    left, right = IDEAL_PAIRS[name]
+
+    reversed_operations = sympy_ideal_operations(
+        parse_ideal_generators(right, p),
+        parse_ideal_generators(left, p),
+        p,
+    )
+
+    original = sympy_ideal_operation_results[ideal_pair_id(p, name)]
+
+    for operation in ("sum", "intersection", "product"):
+        assert canonical_basis(
+            original[operation],
+            p,
+        ) == canonical_basis(
+            reversed_operations[operation],
+            p,
+        )
+
+
+@pytest.mark.parametrize(
+    ("p", "name"),
+    POINT_OPERATION_CONFIGURATIONS,
+    ids=[ideal_pair_id(p, name) for p, name in POINT_OPERATION_CONFIGURATIONS],
+)
+def test_projective_union_intersection_point_sets(
+    p,
+    name,
+    projective_candidates,
+    sympy_ideal_operation_results,
+    sage_ideal_operation_results,
+):
+    case_id = ideal_pair_id(p, name)
+    candidates = projective_candidates[p]
+
+    operations = sympy_ideal_operation_results[case_id]
+    sage_points = sage_ideal_operation_results[case_id]["points"]
+
+    points = {
+        operation: ideal_operation_point_set(
+            basis,
+            p,
+            candidates,
+        )
+        for operation, basis in operations.items()
+    }
+
+    assert set(points) == set(sage_points)
+
+    for operation, point_set in points.items():
+        expected = {tuple(point) for point in sage_points[operation]}
+
+        assert len(expected) == len(sage_points[operation])
+        assert point_set == expected, operation
+        assert point_set <= candidates
+
+    left = points["left"]
+    right = points["right"]
+
+    assert points["sum"] == left & right
+    assert points["intersection"] == left | right
+    assert points["product"] == left | right
+
+    assert len(points["intersection"]) == (len(left) + len(right) - len(points["sum"]))
+
+
+@pytest.mark.parametrize("p", DOMAINS)
+def test_projective_nonreduced_ideal_distinction(
+    p,
+    sympy_ideal_operation_results,
+):
+    operations = sympy_ideal_operation_results[ideal_pair_id(p, "nonreduced_lines")]
+
+    intersection = operations["intersection"]
+    product = operations["product"]
+
+    assert canonical_basis(intersection, p) == (canonical_basis([X**2], p))
+
+    assert canonical_basis(product, p) == (canonical_basis([X**3], p))
+
+    assert ideal_basis_is_subset(product, intersection)
+    assert not ideal_basis_is_subset(intersection, product)
+
+    assert intersection.reduce(X)[1] != 0
+    assert intersection.reduce(X**2)[1] == 0
+
+    assert product.reduce(X**2)[1] != 0
+    assert product.reduce(X**3)[1] == 0
+
+
+@pytest.mark.parametrize("p", DOMAINS)
+def test_projective_zero_unit_ideal_identities(
+    p,
+    sympy_ideal_operation_results,
+):
+    zero = sympy_ideal_operation_results[ideal_pair_id(p, "zero_ideal")]
+
+    unit = sympy_ideal_operation_results[ideal_pair_id(p, "unit_ideal")]
+
+    assert canonical_basis(zero["sum"], p) == (canonical_basis([X], p))
+
+    assert canonical_basis(zero["intersection"], p) == []
+    assert canonical_basis(zero["product"], p) == []
+
+    assert canonical_basis(unit["sum"], p) == (canonical_basis([1], p))
+
+    assert canonical_basis(unit["intersection"], p) == (canonical_basis([X], p))
+
+    assert canonical_basis(unit["product"], p) == (canonical_basis([X], p))

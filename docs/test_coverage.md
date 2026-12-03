@@ -17,10 +17,10 @@ The current validation checkpoint was recorded on
 
 | Metric | Value |
 |---|---:|
-| Permanent Python tests | 638 |
+| Permanent Python tests | 874 |
 | Permanent SageMath tests | 274 |
-| Total permanent tests | 912 |
-| Passing tests | 912 |
+| Total permanent tests | 1148 |
+| Passing tests | 1148 |
 | Failed tests in recorded regression | 0 |
 | Python test modules | 6 |
 | SageMath test modules | 8 |
@@ -28,7 +28,7 @@ The current validation checkpoint was recorded on
 | Compatible Python packages | 48 |
 | Permanent benchmark scripts | 1 |
 
-All 912 collected test cases passed in the recorded
+All 1148 collected test cases passed in the recorded
 regression run.
 
 This is a test pass rate of 100 percent, not a
@@ -44,10 +44,10 @@ mathematical completeness.
 | Abstract algebra and group theory | 25 |
 | Computational number theory | 25 |
 | Finite fields | 40 |
-| Computational algebraic geometry | 787 |
-| Total | 912 |
+| Computational algebraic geometry | 1023 |
+| Total | 1148 |
 
-Algebraic geometry represents approximately 86.3
+Algebraic geometry represents approximately 89.1
 percent of the currently collected test cases.
 
 The distribution reflects the current development
@@ -66,8 +66,8 @@ parameterization, execution, and regression reporting.
 | [test_number_theory.py](../tests/test_number_theory.py) | 25 |
 | [test_numerical_linear_algebra.py](../tests/test_numerical_linear_algebra.py) | 15 |
 | [test_symbolic_mathematics.py](../tests/test_symbolic_mathematics.py) | 20 |
-| [test_projective_cross_engine.py](../tests/test_projective_cross_engine.py) | 428 |
-| Total | 638 |
+| [test_projective_cross_engine.py](../tests/test_projective_cross_engine.py) | 664 |
+| Total | 874 |
 
 ## 5. SageMath Test Inventory
 
@@ -355,8 +355,8 @@ Total test count: 787.
 | Foundational projective geometry | 24 |
 | Projective algebraic sets | 80 |
 | SymPy and cross-engine validation | 135 |
-| Projective cross-engine infrastructure | 428 |
-| Total | 787 |
+| Projective cross-engine infrastructure | 664 |
+| Total | 1023 |
 
 The Python algebraic geometry module contains:
 
@@ -541,8 +541,8 @@ different mathematical runtimes.
 
 ### Projective cross-engine test inventory
 
-The dedicated projective cross-engine module contains sixteen
-test function definitions and 428 collected test cases.
+The dedicated projective cross-engine module contains twenty-one
+test function definitions and 664 collected test cases.
 
 | Validation category | Tests |
 |---|---:|
@@ -562,7 +562,12 @@ test function definitions and 428 collected test cases.
 | Reduced projective point-set equality | 6 |
 | Characteristic-dependent intersections | 6 |
 | Exact rational projective points | 5 |
-| Total | 428 |
+| Cross-engine ideal operations | 84 |
+| Ideal operation commutativity | 84 |
+| Projective union and intersection point sets | 54 |
+| Non-reduced ideal distinctions | 7 |
+| Zero and unit ideal identities | 7 |
+| Total | 664 |
 
 The canonical polynomial comparisons use independent
 SymPy and SageMath execution environments.
@@ -579,6 +584,20 @@ candidate normalization, conic parametrization,
 characteristic-dependent intersections, reduced point-set
 equality, and exact rational projective points.
 
+The additional 236 permanent test cases validate ideal
+operations, commutativity, projective union and intersection
+point sets, non-reduced ideal distinctions, and zero and
+unit ideal identities.
+
+The ideal-operation matrix contains 84 configurations
+formed from 12 ideal pairs over seven coefficient fields.
+The finite-field point-set matrix contains 54 configurations
+formed from nine ideal pairs over six prime fields.
+
+Exact ideal comparisons use canonical Groebner bases.
+SymPy elimination-based intersections are compared with
+native SageMath ideal intersections.
+
 Point-set equality alone does not establish
 scheme-theoretic equality or equality of defining ideals.
 
@@ -591,7 +610,7 @@ The recorded full regression produced:
 
 | Validation | Result |
 |---|---|
-| Python regression | 638 passed |
+| Python regression | 874 passed |
 | SageMath regression | 274 passed |
 | Ruff lint checks | Passed |
 | Python dependency integrity | 48 compatible packages |
@@ -602,8 +621,8 @@ environment were:
 
 | Test suite | Time |
 |---|---:|
-| Python regression | 8.68 seconds |
-| SageMath regression | 6.891 seconds |
+| Python regression | 18.55 seconds |
+| SageMath regression | 7.130 seconds |
 
 These times describe a specific local execution
 and are not guaranteed performance targets.
@@ -617,7 +636,7 @@ The Groebner basis benchmark performs 60 measured
 computations under the recorded configuration.
 
 These computations are not included in the
-912-test regression count.
+1148-test regression count.
 
 See [Benchmark Methodology](benchmark_methodology.md).
 

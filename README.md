@@ -4,7 +4,7 @@
 ![Python](https://img.shields.io/badge/Python-3.12.16-blue)
 ![SageMath](https://img.shields.io/badge/SageMath-10.9-orange)
 ![Architecture](https://img.shields.io/badge/architecture-ARM64-lightgrey)
-![Validation](https://img.shields.io/badge/recorded_tests-912_passed-brightgreen)
+![Validation](https://img.shields.io/badge/recorded_tests-1148_passed-brightgreen)
 
 A computational mathematics research laboratory focused on
 exact algebra, numerical computation, algebraic geometry,
@@ -35,16 +35,16 @@ and documented computational experiments.
 | Abstract Algebra and Group Theory | 25 |
 | Computational Number Theory | 25 |
 | Finite Fields | 40 |
-| Algebraic Geometry | 787 |
-| **Total** | **912** |
+| Algebraic Geometry | 1023 |
+| **Total** | **1148** |
 
 ### Test Execution Environments
 
 | Runtime | Framework | Passing tests |
 |---|---|---:|
-| Python 3.12.16 | pytest | 638 |
+| Python 3.12.16 | pytest | 874 |
 | SageMath 10.9 | unittest | 274 |
-| **Total** | | **912** |
+| **Total** | | **1148** |
 
 These counts describe the recorded local validation
 checkpoint, not a continuous integration result.
@@ -52,7 +52,7 @@ checkpoint, not a continuous integration result.
 ## Computational Algebraic Geometry
 
 The current algebraic geometry module contains
-787 permanent mathematical test cases.
+1023 permanent mathematical test cases.
 
 | Research module | Tests |
 |---|---:|
@@ -63,8 +63,8 @@ The current algebraic geometry module contains
 | Foundational Projective Geometry | 24 |
 | Projective Algebraic Sets | 80 |
 | SymPy and Cross-engine Verification | 135 |
-| Projective Cross-engine Infrastructure | 428 |
-| **Total** | **787** |
+| Projective Cross-engine Infrastructure | 664 |
+| **Total** | **1023** |
 
 Validated topics include:
 
@@ -101,23 +101,27 @@ Validated topics include:
 ### Projective Cross-engine Infrastructure
 
 The dedicated projective cross-engine test module contains
-428 collected tests covering canonical polynomial representations,
+664 collected tests covering canonical polynomial representations,
 coefficient domains, projective coordinate normalization,
 scaling invariance, invalid input rejection, projective space
 cardinality, exact projective point-set comparisons, conic
 parametrization, reduced point-set equality, characteristic-dependent
-intersections, and exact rational projective points.
+intersections, exact rational projective points,
+ideal sums, intersections and products, commutativity,
+non-reduced ideal distinctions, and zero and unit ideal identities.
 
 The module uses SymPy and a separate SageMath worker process
-for exact polynomial and projective point-set comparisons.
+for exact polynomial, ideal-operation, and projective
+point-set comparisons.
 
 See [Projective Cross-engine Tests](tests/test_projective_cross_engine.py)
 and [Mathematical Test Coverage](docs/test_coverage.md).
 
 Projective algebraic geometry remains under development.
-Permanent projective point-set comparisons are now implemented.
-Additional cross-engine ideal-operation, radical, Groebner basis,
-ideal-membership, and serialization tests remain under development.
+Permanent projective point-set and ideal-operation comparisons
+are now implemented. Additional cross-engine radical,
+Groebner basis, ideal-membership, and serialization tests
+remain under development.
 
 See [Computational Algebraic Geometry](docs/algebraic_geometry.md)
 for mathematical foundations and detailed research scope.
@@ -268,7 +272,7 @@ uv run --locked pytest tests -q -W error
 Recorded result:
 
 ```text
-638 passed
+874 passed
 ```
 
 ### SageMath Regression Suite
@@ -306,6 +310,11 @@ The algebraic geometry suite includes:
 - 15 additional symbolic algebra test cases
 - 252 canonical polynomial cross-engine comparisons
 - 96 exact projective point-set cross-engine comparisons
+- 84 cross-engine ideal-operation test cases
+- 84 ideal-operation commutativity test cases
+- 54 projective union and intersection point-set test cases
+- 7 non-reduced ideal distinction test cases
+- 7 zero and unit ideal identity test cases
 
 Exact polynomial representations are compared
 using consistent variable and monomial orderings.
@@ -480,5 +489,5 @@ Chiman Soltanian
 
 Active research and development.
 
-Current recorded milestone: 912 passing mathematical tests,
-including 787 algebraic geometry test cases.
+Current recorded milestone: 1148 passing mathematical tests,
+including 1023 algebraic geometry test cases.

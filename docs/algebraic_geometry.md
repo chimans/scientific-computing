@@ -10,8 +10,8 @@ The implementation combines exact symbolic computation,
 finite field arithmetic, independent computational engines,
 and automated mathematical validation.
 
-The current checkpoint contains 787 algebraic geometry
-test cases within a laboratory-wide suite of 912 tests.
+The current checkpoint contains 1023 algebraic geometry
+test cases within a laboratory-wide suite of 1148 tests.
 
 ## 2. Research Objectives
 
@@ -995,6 +995,12 @@ Its responsibilities include:
 - Reduced and non-reduced point-set equality.
 - Characteristic-dependent projective intersections.
 - Exact rational projective points.
+- Cross-engine ideal sums, intersections, and products.
+- Ideal intersection through elimination.
+- Ideal inclusion and commutativity verification.
+- Exact projective union and intersection point sets.
+- Non-reduced ideal distinctions.
+- Zero and unit ideal identities.
 
 | Validation category | Tests |
 |---|---:|
@@ -1014,21 +1020,50 @@ Its responsibilities include:
 | Reduced projective point-set equality | 6 |
 | Characteristic-dependent intersections | 6 |
 | Exact rational projective points | 5 |
-| Total | 428 |
+| Cross-engine ideal operations | 84 |
+| Ideal operation commutativity | 84 |
+| Projective union and intersection point sets | 54 |
+| Non-reduced ideal distinctions | 7 |
+| Zero and unit ideal identities | 7 |
+| Total | 664 |
 
 Permanent test module:
 
 [tests/test_projective_cross_engine.py](../tests/test_projective_cross_engine.py)
 
-The current checkpoint validates the shared infrastructure
-and permanent projective point-set comparisons.
+The current checkpoint validates the shared infrastructure,
+permanent projective point-set comparisons, and cross-engine
+ideal operations.
+
+The ideal-operation test matrix contains 12 ideal pairs
+over seven coefficient fields: QQ and GF(p), where
+p is one of 2, 3, 5, 7, 17, and 101.
+
+SymPy computes ideal intersections through elimination,
+while SageMath provides native ideal intersection operations.
+Canonical Groebner bases are used to compare exact ideals.
+
+For homogeneous ideals I and J, the intersection can be
+computed using an auxiliary variable t through
+
+$$
+I\cap J=(tI+(1-t)J)\cap R.
+$$
+
+Here R is the original polynomial ring, and the ideal
+inside the parentheses is constructed in R[t].
+
+The point-set validation matrix contains nine ideal pairs
+over six prime fields, yielding 54 collected test cases.
+The suite distinguishes exact ideal equality from equality
+of underlying projective point sets.
 
 Equality of rational point sets does not establish equality
 of defining ideals, schemes, or scheme-theoretic multiplicities.
 
-Additional projective cross-engine ideal operations, radical
-verification, Groebner bases, ideal membership, and serialization
-tests remain under development.
+Additional projective cross-engine radical verification,
+Groebner bases, ideal membership, and serialization tests
+remain under development.
 
 ## 6. Permanent Test Coverage
 
@@ -1041,8 +1076,8 @@ tests remain under development.
 | Foundational projective geometry | 24 |
 | Projective algebraic sets | 80 |
 | SymPy and cross-engine validation | 135 |
-| Projective cross-engine infrastructure | 428 |
-| Total | 787 |
+| Projective cross-engine infrastructure | 664 |
+| Total | 1023 |
 
 These counts represent collected test cases.
 
@@ -1073,7 +1108,7 @@ uv run --locked pytest \
     -q --strict-markers --strict-config -W error
 ```
 
-Recorded result: 428 passing tests.
+Recorded result: 664 passing tests.
 
 ### SageMath polynomial tests
 
@@ -1127,7 +1162,7 @@ uv run --locked ruff check tests sage_tests benchmarks
 uv pip check
 ```
 
-The recorded checkpoint contains 638 passing Python
+The recorded checkpoint contains 874 passing Python
 tests and 274 passing SageMath tests.
 
 ## 8. Algorithm Benchmarking
