@@ -4,7 +4,7 @@
 ![Python](https://img.shields.io/badge/Python-3.12.16-blue)
 ![SageMath](https://img.shields.io/badge/SageMath-10.9-orange)
 ![Architecture](https://img.shields.io/badge/architecture-ARM64-lightgrey)
-![Validation](https://img.shields.io/badge/recorded_tests-484_passed-brightgreen)
+![Validation](https://img.shields.io/badge/recorded_tests-769_passed-brightgreen)
 
 A computational mathematics research laboratory focused on
 exact algebra, numerical computation, algebraic geometry,
@@ -35,16 +35,16 @@ and documented computational experiments.
 | Abstract Algebra and Group Theory | 25 |
 | Computational Number Theory | 25 |
 | Finite Fields | 40 |
-| Algebraic Geometry | 359 |
-| **Total** | **484** |
+| Algebraic Geometry | 644 |
+| **Total** | **769** |
 
 ### Test Execution Environments
 
 | Runtime | Framework | Passing tests |
 |---|---|---:|
-| Python 3.12.16 | pytest | 210 |
+| Python 3.12.16 | pytest | 495 |
 | SageMath 10.9 | unittest | 274 |
-| **Total** | | **484** |
+| **Total** | | **769** |
 
 These counts describe the recorded local validation
 checkpoint, not a continuous integration result.
@@ -52,7 +52,7 @@ checkpoint, not a continuous integration result.
 ## Computational Algebraic Geometry
 
 The current algebraic geometry module contains
-359 permanent mathematical test cases.
+644 permanent mathematical test cases.
 
 | Research module | Tests |
 |---|---:|
@@ -63,7 +63,8 @@ The current algebraic geometry module contains
 | Foundational Projective Geometry | 24 |
 | Projective Algebraic Sets | 80 |
 | SymPy and Cross-engine Verification | 135 |
-| **Total** | **359** |
+| Projective Cross-engine Infrastructure | 285 |
+| **Total** | **644** |
 
 Validated topics include:
 
@@ -97,7 +98,22 @@ Validated topics include:
 - Finite-field projective vanishing equations
 - Exhaustive conic enumeration over GF(256) and GF(625)
 
+### Projective Cross-engine Infrastructure
+
+The dedicated projective cross-engine test module contains
+285 collected tests covering canonical polynomial representations,
+coefficient domains, projective coordinate normalization,
+scaling invariance, and invalid input rejection.
+
+The module uses SymPy and a separate SageMath worker process
+for exact polynomial comparisons.
+
+See [Projective Cross-engine Tests](tests/test_projective_cross_engine.py)
+and [Mathematical Test Coverage](docs/test_coverage.md).
+
 Projective algebraic geometry remains under development.
+Expanded point-set, ideal-operation, radical, Groebner basis,
+and ideal-membership tests are planned.
 
 See [Computational Algebraic Geometry](docs/algebraic_geometry.md)
 for mathematical foundations and detailed research scope.
@@ -185,6 +201,7 @@ scientific-computing/
 │   └── test_projective_varieties.py
 ├── tests/
 │   ├── test_algebraic_geometry.py
+│   ├── test_projective_cross_engine.py
 │   ├── test_finite_fields.py
 │   ├── test_number_theory.py
 │   ├── test_numerical_linear_algebra.py
@@ -247,7 +264,7 @@ uv run --locked pytest tests -q -W error
 Recorded result:
 
 ```text
-210 passed
+495 passed
 ```
 
 ### SageMath Regression Suite
@@ -457,5 +474,5 @@ Chiman Soltanian
 
 Active research and development.
 
-Current recorded milestone: 484 passing mathematical tests,
-including 359 algebraic geometry test cases.
+Current recorded milestone: 769 passing mathematical tests,
+including 644 algebraic geometry test cases.

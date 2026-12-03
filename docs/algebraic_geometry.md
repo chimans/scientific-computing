@@ -10,8 +10,8 @@ The implementation combines exact symbolic computation,
 finite field arithmetic, independent computational engines,
 and automated mathematical validation.
 
-The current checkpoint contains 359 algebraic geometry
-test cases within a laboratory-wide suite of 484 tests.
+The current checkpoint contains 644 algebraic geometry
+test cases within a laboratory-wide suite of 769 tests.
 
 ## 2. Research Objectives
 
@@ -975,6 +975,43 @@ Permanent Python test module:
 
 [tests/test_algebraic_geometry.py](../tests/test_algebraic_geometry.py)
 
+### Projective cross-engine infrastructure
+
+The permanent projective cross-engine module establishes
+shared infrastructure for exact computational comparisons.
+
+Its responsibilities include:
+
+- Coefficient-domain validation.
+- Canonical polynomial and basis representations.
+- Exact rational coefficient handling.
+- Canonical prime-field residues.
+- Projective coordinate normalization.
+- Scaling invariance and invalid-input rejection.
+- Communication with an independent SageMath worker.
+
+| Validation category | Tests |
+|---|---:|
+| Canonical polynomial cross-engine comparisons | 252 |
+| Canonical basis order independence | 1 |
+| Canonical prime-field residues | 1 |
+| Canonical rational coefficients | 1 |
+| Canonical zero polynomial | 1 |
+| Invalid characteristic rejection | 7 |
+| Invalid projective coordinates | 8 |
+| Projective normalization scaling | 7 |
+| Projective zero-vector rejection | 7 |
+| Total | 285 |
+
+Permanent test module:
+
+[tests/test_projective_cross_engine.py](../tests/test_projective_cross_engine.py)
+
+The current checkpoint validates the shared infrastructure.
+Expanded projective point-set comparisons, ideal operations,
+radical verification, Groebner bases, ideal membership,
+and serialization tests remain under development.
+
 ## 6. Permanent Test Coverage
 
 | Mathematical component | Test cases |
@@ -986,7 +1023,8 @@ Permanent Python test module:
 | Foundational projective geometry | 24 |
 | Projective algebraic sets | 80 |
 | SymPy and cross-engine validation | 135 |
-| Total | 359 |
+| Projective cross-engine infrastructure | 285 |
+| Total | 644 |
 
 These counts represent collected test cases.
 
@@ -1008,6 +1046,16 @@ uv run --locked pytest \
     tests/test_algebraic_geometry.py \
     -v -W error
 ```
+
+### Projective cross-engine tests
+
+```bash
+uv run --locked pytest \
+    tests/test_projective_cross_engine.py \
+    -q --strict-markers --strict-config -W error
+```
+
+Recorded result: 285 passing tests.
 
 ### SageMath polynomial tests
 
@@ -1061,7 +1109,7 @@ uv run --locked ruff check tests sage_tests benchmarks
 uv pip check
 ```
 
-The recorded checkpoint contains 210 passing Python
+The recorded checkpoint contains 495 passing Python
 tests and 274 passing SageMath tests.
 
 ## 8. Algorithm Benchmarking

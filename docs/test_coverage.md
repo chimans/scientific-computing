@@ -17,18 +17,18 @@ The current validation checkpoint was recorded on
 
 | Metric | Value |
 |---|---:|
-| Permanent Python tests | 210 |
+| Permanent Python tests | 495 |
 | Permanent SageMath tests | 274 |
-| Total permanent tests | 484 |
-| Passing tests | 484 |
+| Total permanent tests | 769 |
+| Passing tests | 769 |
 | Failed tests in recorded regression | 0 |
-| Python test modules | 5 |
+| Python test modules | 6 |
 | SageMath test modules | 8 |
-| Total test modules | 13 |
+| Total test modules | 14 |
 | Compatible Python packages | 48 |
 | Permanent benchmark scripts | 1 |
 
-All 484 collected test cases passed in the recorded
+All 769 collected test cases passed in the recorded
 regression run.
 
 This is a test pass rate of 100 percent, not a
@@ -44,10 +44,10 @@ mathematical completeness.
 | Abstract algebra and group theory | 25 |
 | Computational number theory | 25 |
 | Finite fields | 40 |
-| Computational algebraic geometry | 359 |
-| Total | 484 |
+| Computational algebraic geometry | 644 |
+| Total | 769 |
 
-Algebraic geometry represents approximately 74.2
+Algebraic geometry represents approximately 83.7
 percent of the currently collected test cases.
 
 The distribution reflects the current development
@@ -66,7 +66,8 @@ parameterization, execution, and regression reporting.
 | [test_number_theory.py](../tests/test_number_theory.py) | 25 |
 | [test_numerical_linear_algebra.py](../tests/test_numerical_linear_algebra.py) | 15 |
 | [test_symbolic_mathematics.py](../tests/test_symbolic_mathematics.py) | 20 |
-| Total | 210 |
+| [test_projective_cross_engine.py](../tests/test_projective_cross_engine.py) | 285 |
+| Total | 495 |
 
 ## 5. SageMath Test Inventory
 
@@ -343,7 +344,7 @@ implementation.
 
 ## 11. Computational Algebraic Geometry
 
-Total test count: 359.
+Total test count: 644.
 
 | Component | Tests |
 |---|---:|
@@ -354,7 +355,8 @@ Total test count: 359.
 | Foundational projective geometry | 24 |
 | Projective algebraic sets | 80 |
 | SymPy and cross-engine validation | 135 |
-| Total | 359 |
+| Projective cross-engine infrastructure | 285 |
+| Total | 644 |
 
 The Python algebraic geometry module contains:
 
@@ -537,13 +539,40 @@ The Python and SageMath test directories are
 executed separately because they depend on
 different mathematical runtimes.
 
+### Projective cross-engine test inventory
+
+The dedicated projective cross-engine module contains nine
+test function definitions and 285 collected test cases.
+
+| Validation category | Tests |
+|---|---:|
+| Canonical polynomial cross-engine comparisons | 252 |
+| Canonical basis order independence | 1 |
+| Canonical prime-field residues | 1 |
+| Canonical rational coefficients | 1 |
+| Canonical zero polynomial | 1 |
+| Invalid characteristic rejection | 7 |
+| Invalid projective coordinates | 8 |
+| Projective normalization scaling | 7 |
+| Projective zero-vector rejection | 7 |
+| Total | 285 |
+
+The canonical polynomial comparisons use independent
+SymPy and SageMath execution environments.
+
+The normalization and invalid-input tests validate
+the shared projective testing infrastructure.
+
+These tests do not establish complete projective
+algebraic geometry coverage.
+
 ## 14. Recorded Regression Results
 
 The recorded full regression produced:
 
 | Validation | Result |
 |---|---|
-| Python regression | 210 passed |
+| Python regression | 495 passed |
 | SageMath regression | 274 passed |
 | Ruff lint checks | Passed |
 | Python dependency integrity | 48 compatible packages |
@@ -554,8 +583,8 @@ environment were:
 
 | Test suite | Time |
 |---|---:|
-| Python regression | 2.21 seconds |
-| SageMath regression | 2.761 seconds |
+| Python regression | 4.01 seconds |
+| SageMath regression | 6.853 seconds |
 
 These times describe a specific local execution
 and are not guaranteed performance targets.
@@ -569,7 +598,7 @@ The Groebner basis benchmark performs 60 measured
 computations under the recorded configuration.
 
 These computations are not included in the
-484-test regression count.
+769-test regression count.
 
 See [Benchmark Methodology](benchmark_methodology.md).
 
