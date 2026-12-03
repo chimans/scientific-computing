@@ -76,18 +76,24 @@ uv.lock: SHA256=86546db49505fe0d38ded4d5979b32200637990ce54264761e35425506dffe0b
 
 [Recorded Validation Milestone]
 Validation date: 2026-12-03
-Python tests: 1140
+Python tests: 1231
 SageMath tests: 314
-Total tests: 1454
-Algebraic geometry tests: 1329
+Total tests: 1545
+Algebraic geometry tests: 1420
 Reduced structure tests: 266
 Primary decomposition tests: 40
 Primary decomposition configurations: 280
 Primary decomposition targeted time: 13.457 seconds
-Combined full regression time: 47.552 seconds
-Python regression time: 27.660 seconds
-SageMath regression time: 19.892 seconds
-Ruff formatted files: 23
+Characteristic multiplicity tests: 91
+Characteristic multiplicity configurations: 91
+Characteristic multiplicity reduced configurations: 74
+Characteristic multiplicity non-reduced configurations: 17
+Maximum characteristic multiplicity nilradical index: 49
+Characteristic multiplicity targeted time: 4.73 seconds
+Combined full regression time: 52.015 seconds
+Python regression time: 31.900 seconds
+SageMath regression time: 20.115 seconds
+Ruff formatted files: 24
 Compatible installed packages: 48
 Measured benchmark computations: 60
 

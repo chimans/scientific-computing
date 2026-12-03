@@ -17,18 +17,18 @@ The current validation checkpoint was recorded on
 
 | Metric | Value |
 |---|---:|
-| Permanent Python tests | 1140 |
+| Permanent Python tests | 1231 |
 | Permanent SageMath tests | 314 |
-| Total permanent tests | 1454 |
-| Passing tests | 1454 |
+| Total permanent tests | 1545 |
+| Passing tests | 1545 |
 | Failed tests in recorded regression | 0 |
-| Python test modules | 7 |
+| Python test modules | 8 |
 | SageMath test modules | 9 |
 | Total test modules | 15 |
 | Compatible Python packages | 48 |
 | Permanent benchmark scripts | 1 |
 
-All 1454 collected test cases passed in the recorded
+All 1545 collected test cases passed in the recorded
 regression run.
 
 This is a test pass rate of 100 percent, not a
@@ -44,10 +44,10 @@ mathematical completeness.
 | Abstract algebra and group theory | 25 |
 | Computational number theory | 25 |
 | Finite fields | 40 |
-| Computational algebraic geometry | 1329 |
-| Total | 1454 |
+| Computational algebraic geometry | 1420 |
+| Total | 1545 |
 
-Algebraic geometry represents approximately 91.4
+Algebraic geometry represents approximately 91.9
 percent of the currently collected test cases.
 
 The distribution reflects the current development
@@ -68,7 +68,8 @@ parameterization, execution, and regression reporting.
 | [test_symbolic_mathematics.py](../tests/test_symbolic_mathematics.py) | 20 |
 | [test_projective_cross_engine.py](../tests/test_projective_cross_engine.py) | 664 |
 | [test_reduced_structure_cross_engine.py](../tests/test_reduced_structure_cross_engine.py) | 266 |
-| Total | 1140 |
+| [test_characteristic_multiplicity.py](../tests/test_characteristic_multiplicity.py) | 91 |
+| Total | 1231 |
 
 ## 5. SageMath Test Inventory
 
@@ -360,7 +361,8 @@ Total test count: 787.
 | Projective cross-engine infrastructure | 664 |
 | Reduced structure cross-engine verification | 266 |
 | Primary decomposition and embedded components | 40 |
-| Total | 1329 |
+| Characteristic-dependent multiplicity | 91 |
+| Total | 1420 |
 
 The Python algebraic geometry module contains:
 
@@ -616,7 +618,7 @@ The recorded full regression produced:
 
 | Validation | Result |
 |---|---|
-| Python regression | 1140 passed |
+| Python regression | 1231 passed |
 | SageMath regression | 314 passed |
 | Ruff lint checks | Passed |
 | Python dependency integrity | 48 compatible packages |
@@ -642,7 +644,7 @@ The Groebner basis benchmark performs 60 measured
 computations under the recorded configuration.
 
 These computations are not included in the
-1454-test regression count.
+1545-test regression count.
 
 See [Benchmark Methodology](benchmark_methodology.md).
 
@@ -758,15 +760,15 @@ Recorded full regression:
 
 | Suite | Passing tests | Time (seconds) |
 |---|---:|---:|
-| Python | 1140 | 27.660 |
-| SageMath | 314 | 19.892 |
-| Total | 1454 | 47.552 |
+| Python | 1231 | 31.900 |
+| SageMath | 314 | 20.115 |
+| Total | 1545 | 52.015 |
 
-All 23 source files checked by Ruff passed
+All 24 source files checked by Ruff passed
 the recorded formatting validation.
 
-The algebraic geometry suite contains 1329 tests,
-representing approximately 91.40 percent of the
+The algebraic geometry suite contains 1420 tests,
+representing approximately 91.91 percent of the
 total test inventory. This is a test distribution
 metric, not a source-code coverage measurement.
 
@@ -774,3 +776,38 @@ The primary decomposition suite uses exact mathematical
 oracles for selected structures and native SageMath
 operations. It does not provide an independent general
 primary decomposition engine.
+
+## Characteristic Multiplicity Test Inventory
+
+| Metric | Value |
+|---|---:|
+| Permanent parameterized tests | 91 |
+| Coefficient fields | 7 |
+| Polynomial exponents | 13 |
+| Reduced configurations | 74 |
+| Non-reduced configurations | 17 |
+| Maximum nilradical index | 49 |
+| Failed tests | 0 |
+
+The module compares exact mathematical results
+between SymPy and SageMath for the selected
+polynomial family x^n - y^n.
+
+Recorded targeted regression: 91 passed in 4.73 seconds.
+
+### Current full regression
+
+| Suite | Passing tests | Time (seconds) |
+|---|---:|---:|
+| Python | 1231 | 31.900 |
+| SageMath | 314 | 20.115 |
+| Total | 1545 | 52.015 |
+
+All 24 source files passed Ruff formatting validation.
+
+The algebraic geometry suite contains 1420 tests,
+representing approximately 91.91 percent of the
+total test inventory.
+
+This percentage describes test distribution,
+not source-code coverage.

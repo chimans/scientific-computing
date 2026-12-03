@@ -137,7 +137,7 @@ uv run --locked pytest tests -q -W error
 
 Expected checkpoint result:
 
-    1140 passed
+    1231 passed
 
 ### 8.2 SageMath Regression Suite
 
@@ -156,9 +156,9 @@ The recorded checkpoint contains:
 
 | Test suite | Tests |
 |---|---:|
-| Python | 1140 |
+| Python | 1231 |
 | SageMath | 314 |
-| Total | 1454 |
+| Total | 1545 |
 
 These counts describe the current research checkpoint.
 
@@ -184,14 +184,40 @@ Expected checkpoint result:
 The module evaluates 280 mathematical configurations
 through 40 unittest methods over seven coefficient fields.
 
-The recorded full regression passed 1140 Python tests
-and 314 SageMath tests, for a total of 1454 tests.
+The recorded full regression passed 1231 Python tests
+and 314 SageMath tests, for a total of 1545 tests.
 
-The combined full regression time was 47.552 seconds
+The combined full regression time was 52.015 seconds
 on the recorded Apple M4 environment.
 
 Execution times are environment-dependent observations,
 not reproducibility requirements or performance guarantees.
+
+### 8.5 Characteristic Multiplicity Validation
+
+Execute the dedicated cross-engine module:
+
+```bash
+uv run --locked pytest tests/test_characteristic_multiplicity.py -q -W error
+```
+
+Expected checkpoint result:
+
+    91 passed
+
+Recorded targeted runtime: 4.73 seconds.
+
+The module evaluates seven coefficient fields and
+13 polynomial exponents using exact arithmetic.
+
+The full recorded regression contains 1231 Python
+tests and 314 SageMath tests, totaling 1545 tests.
+
+The combined test execution time was 52.015 seconds.
+Execution times may vary across hardware and runs.
+
+The recorded configuration uses the locked Python
+environment and the separately installed SageMath runtime.
 
 ## 9. Code Quality
 

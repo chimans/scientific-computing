@@ -10,8 +10,8 @@ The implementation combines exact symbolic computation,
 finite field arithmetic, independent computational engines,
 and automated mathematical validation.
 
-The current checkpoint contains 1329 algebraic geometry
-test cases within a laboratory-wide suite of 1454 tests.
+The current checkpoint contains 1420 algebraic geometry
+test cases within a laboratory-wide suite of 1545 tests.
 
 ## 2. Research Objectives
 
@@ -1064,8 +1064,9 @@ of defining ideals, schemes, or scheme-theoretic multiplicities.
 Permanent cross-engine radical, quotient ring, and
 nilpotency verification is implemented for selected
 monomial ideals. Selected primary decomposition tests are
-also implemented. Characteristic-dependent
-multiplicities, Frobenius, separability, Groebner bases,
+also implemented. Characteristic-dependent multiplicities
+are validated for the family x^n - y^n.
+Dedicated Frobenius, separability, Groebner bases,
 ideal membership, and serialization tests remain under development.
 
 ## 6. Permanent Test Coverage
@@ -1082,7 +1083,8 @@ ideal membership, and serialization tests remain under development.
 | Projective cross-engine infrastructure | 664 |
 | Reduced structure cross-engine verification | 266 |
 | Primary decomposition and embedded components | 40 |
-| Total | 1329 |
+| Characteristic-dependent multiplicity | 91 |
+| Total | 1420 |
 
 These counts represent collected test cases.
 
@@ -1167,7 +1169,7 @@ uv run --locked ruff check tests sage_tests benchmarks
 uv pip check
 ```
 
-The recorded checkpoint contains 1140 passing Python
+The recorded checkpoint contains 1231 passing Python
 tests and 314 passing SageMath tests.
 
 ## 8. Algorithm Benchmarking
@@ -1567,3 +1569,116 @@ is performed by SageMath and its computational backend.
 
 These tests do not establish universal correctness
 of primary decomposition algorithms.
+
+### Characteristic-dependent multiplicities
+
+#### Mathematical foundations
+
+Let $K$ be a field and consider the principal ideal
+
+$$
+I=(x^n-y^n)\subseteq K[x,y,z].
+$$
+
+In characteristic zero, the polynomial is square-free
+and the quotient ring is reduced.
+
+In positive characteristic $p$, write
+
+$$
+n=p^a m,\qquad \gcd(p,m)=1.
+$$
+
+The Frobenius identity gives
+
+$$
+x^n-y^n=(x^m-y^m)^{p^a}.
+$$
+
+Since $p$ does not divide $m$, the polynomial
+$x^m-y^m$ is square-free. Consequently,
+
+$$
+\sqrt{I}=(x^m-y^m).
+$$
+
+For the quotient ring $A=K[x,y,z]/I$, the nilradical is
+
+$$
+N=\sqrt{I}/I.
+$$
+
+Its nilpotency index is $p^a$, using index one
+for the zero nilradical.
+
+Thus the quotient is reduced precisely when
+$p$ does not divide $n$.
+
+#### Permanent validation inventory
+
+The coefficient domains are QQ and GF(p) for
+
+$$
+p\in\{2,3,5,7,17,101\}.
+$$
+
+The selected exponents are
+
+$$
+n\in\{2,3,4,5,6,7,10,12,17,25,27,49,100\}.
+$$
+
+The Cartesian product produces 91 permanent
+parameterized test configurations.
+
+| Nilradical index | Configurations |
+|---:|---:|
+| 1 | 74 |
+| 2 | 3 |
+| 3 | 3 |
+| 4 | 3 |
+| 5 | 2 |
+| 7 | 1 |
+| 17 | 1 |
+| 25 | 2 |
+| 27 | 1 |
+| 49 | 1 |
+| Total | 91 |
+
+The suite validates characteristic decomposition,
+factorization multiplicities, radical ideals,
+reducedness, and exact nilpotency power states.
+
+#### Representative examples
+
+| Characteristic | Exponent | Radical degree | Nilradical index |
+|---:|---:|---:|---:|
+| 0 | 100 | 100 | 1 |
+| 2 | 100 | 25 | 4 |
+| 3 | 27 | 1 | 27 |
+| 5 | 100 | 4 | 25 |
+| 7 | 49 | 1 | 49 |
+
+#### Execution and scientific limitations
+
+Permanent module:
+
+[tests/test_characteristic_multiplicity.py](../tests/test_characteristic_multiplicity.py)
+
+```bash
+uv run --locked pytest \
+    tests/test_characteristic_multiplicity.py \
+    -q -W error
+```
+
+Recorded result: 91 tests passed in 4.73 seconds.
+
+The mathematical oracle is specific to the family
+$x^n-y^n$. The suite does not establish a general
+multiplicity algorithm for arbitrary ideals.
+
+The dedicated Frobenius and imperfect-field
+separability suites remain under development.
+
+Cross-engine agreement is not a formal proof of
+universal computational correctness.
