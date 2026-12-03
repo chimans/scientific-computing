@@ -76,10 +76,15 @@ uv.lock: SHA256=86546db49505fe0d38ded4d5979b32200637990ce54264761e35425506dffe0b
 
 [Recorded Validation Milestone]
 Validation date: 2026-12-03
-Python tests: 874
+Python tests: 1140
 SageMath tests: 274
-Total tests: 1148
-Algebraic geometry tests: 1023
+Total tests: 1414
+Algebraic geometry tests: 1289
+Reduced structure tests: 266
+Python regression time: 27.85 seconds
+SageMath regression time: 6.893 seconds
+Ruff formatted files: 22
+Compatible installed packages: 48
 Measured benchmark computations: 60
 
 [Scope]

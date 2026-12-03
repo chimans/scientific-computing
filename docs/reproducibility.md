@@ -137,7 +137,7 @@ uv run --locked pytest tests -q -W error
 
 Expected checkpoint result:
 
-    874 passed
+    1140 passed
 
 ### 8.2 SageMath Regression Suite
 
@@ -156,9 +156,9 @@ The recorded checkpoint contains:
 
 | Test suite | Tests |
 |---|---:|
-| Python | 874 |
+| Python | 1140 |
 | SageMath | 274 |
-| Total | 1148 |
+| Total | 1414 |
 
 These counts describe the current research checkpoint.
 

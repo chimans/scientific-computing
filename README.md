@@ -4,7 +4,7 @@
 ![Python](https://img.shields.io/badge/Python-3.12.16-blue)
 ![SageMath](https://img.shields.io/badge/SageMath-10.9-orange)
 ![Architecture](https://img.shields.io/badge/architecture-ARM64-lightgrey)
-![Validation](https://img.shields.io/badge/recorded_tests-1148_passed-brightgreen)
+![Validation](https://img.shields.io/badge/recorded_tests-1414_passed-brightgreen)
 
 A computational mathematics research laboratory focused on
 exact algebra, numerical computation, algebraic geometry,
@@ -35,16 +35,16 @@ and documented computational experiments.
 | Abstract Algebra and Group Theory | 25 |
 | Computational Number Theory | 25 |
 | Finite Fields | 40 |
-| Algebraic Geometry | 1023 |
-| **Total** | **1148** |
+| Algebraic Geometry | 1289 |
+| **Total** | **1414** |
 
 ### Test Execution Environments
 
 | Runtime | Framework | Passing tests |
 |---|---|---:|
-| Python 3.12.16 | pytest | 874 |
+| Python 3.12.16 | pytest | 1140 |
 | SageMath 10.9 | unittest | 274 |
-| **Total** | | **1148** |
+| **Total** | | **1414** |
 
 These counts describe the recorded local validation
 checkpoint, not a continuous integration result.
@@ -52,7 +52,7 @@ checkpoint, not a continuous integration result.
 ## Computational Algebraic Geometry
 
 The current algebraic geometry module contains
-1023 permanent mathematical test cases.
+1289 permanent mathematical test cases.
 
 | Research module | Tests |
 |---|---:|
@@ -64,7 +64,8 @@ The current algebraic geometry module contains
 | Projective Algebraic Sets | 80 |
 | SymPy and Cross-engine Verification | 135 |
 | Projective Cross-engine Infrastructure | 664 |
-| **Total** | **1023** |
+| Reduced Structure Cross-engine Verification | 266 |
+| **Total** | **1289** |
 
 Validated topics include:
 
@@ -117,11 +118,48 @@ point-set comparisons.
 See [Projective Cross-engine Tests](tests/test_projective_cross_engine.py)
 and [Mathematical Test Coverage](docs/test_coverage.md).
 
+### Reduced Structure Cross-engine Verification
+
+The dedicated reduced structure module contains 266 permanent
+test cases over QQ and GF(p), where p is one of
+2, 3, 5, 7, 17, and 101.
+
+| Validation category | Tests |
+|---|---:|
+| Radical ideal comparisons | 84 |
+| Unsupported input rejection | 7 |
+| Redundant generator invariance | 7 |
+| Reduced quotient ring verification | 84 |
+| Element and nilradical nilpotency | 84 |
+| Total | 266 |
+
+The module compares independent monomial radical computations
+and exact SymPy polynomial reductions with native
+SageMath/Singular ideal and quotient ring operations.
+
+Validation includes radical containment and idempotence,
+reduced ring classification, integral domains, zero rings,
+quotient homomorphisms, zero divisors, and minimal positive
+nilpotency indices.
+
+The nilpotency tests also verify powers of the nilradical
+as an ideal, distinguishing its nilpotency index from
+the indices of individual elements.
+
+See [Reduced Structure Tests](tests/test_reduced_structure_cross_engine.py).
+
+The independent radical algorithm is restricted to monomial
+ideals. Power checks up to exponent eight are sufficient
+for the selected examples, but do not constitute a general
+nilpotency-index algorithm.
+
 Projective algebraic geometry remains under development.
 Permanent projective point-set and ideal-operation comparisons
-are now implemented. Additional cross-engine radical,
-Groebner basis, ideal-membership, and serialization tests
-remain under development.
+are now implemented. Cross-engine radical, quotient ring,
+and nilpotency tests are also implemented for selected
+monomial ideals. Primary decomposition, characteristic-dependent
+multiplicities, Frobenius, separability, Groebner basis,
+ideal-membership, and serialization tests remain under development.
 
 See [Computational Algebraic Geometry](docs/algebraic_geometry.md)
 for mathematical foundations and detailed research scope.
@@ -210,6 +248,7 @@ scientific-computing/
 ├── tests/
 │   ├── test_algebraic_geometry.py
 │   ├── test_projective_cross_engine.py
+│   ├── test_reduced_structure_cross_engine.py
 │   ├── test_finite_fields.py
 │   ├── test_number_theory.py
 │   ├── test_numerical_linear_algebra.py
@@ -272,7 +311,7 @@ uv run --locked pytest tests -q -W error
 Recorded result:
 
 ```text
-874 passed
+1140 passed
 ```
 
 ### SageMath Regression Suite
@@ -315,6 +354,10 @@ The algebraic geometry suite includes:
 - 54 projective union and intersection point-set test cases
 - 7 non-reduced ideal distinction test cases
 - 7 zero and unit ideal identity test cases
+- 84 radical ideal comparison test cases
+- 14 radical input and generator invariance test cases
+- 84 reduced quotient ring test cases
+- 84 element and nilradical nilpotency test cases
 
 Exact polynomial representations are compared
 using consistent variable and monomial orderings.
@@ -489,5 +532,5 @@ Chiman Soltanian
 
 Active research and development.
 
-Current recorded milestone: 1148 passing mathematical tests,
-including 1023 algebraic geometry test cases.
+Current recorded milestone: 1414 passing mathematical tests,
+including 1289 algebraic geometry test cases.

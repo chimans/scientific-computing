@@ -17,18 +17,18 @@ The current validation checkpoint was recorded on
 
 | Metric | Value |
 |---|---:|
-| Permanent Python tests | 874 |
+| Permanent Python tests | 1140 |
 | Permanent SageMath tests | 274 |
-| Total permanent tests | 1148 |
-| Passing tests | 1148 |
+| Total permanent tests | 1414 |
+| Passing tests | 1414 |
 | Failed tests in recorded regression | 0 |
-| Python test modules | 6 |
+| Python test modules | 7 |
 | SageMath test modules | 8 |
-| Total test modules | 14 |
+| Total test modules | 15 |
 | Compatible Python packages | 48 |
 | Permanent benchmark scripts | 1 |
 
-All 1148 collected test cases passed in the recorded
+All 1414 collected test cases passed in the recorded
 regression run.
 
 This is a test pass rate of 100 percent, not a
@@ -44,10 +44,10 @@ mathematical completeness.
 | Abstract algebra and group theory | 25 |
 | Computational number theory | 25 |
 | Finite fields | 40 |
-| Computational algebraic geometry | 1023 |
-| Total | 1148 |
+| Computational algebraic geometry | 1289 |
+| Total | 1414 |
 
-Algebraic geometry represents approximately 89.1
+Algebraic geometry represents approximately 91.2
 percent of the currently collected test cases.
 
 The distribution reflects the current development
@@ -67,7 +67,8 @@ parameterization, execution, and regression reporting.
 | [test_numerical_linear_algebra.py](../tests/test_numerical_linear_algebra.py) | 15 |
 | [test_symbolic_mathematics.py](../tests/test_symbolic_mathematics.py) | 20 |
 | [test_projective_cross_engine.py](../tests/test_projective_cross_engine.py) | 664 |
-| Total | 874 |
+| [test_reduced_structure_cross_engine.py](../tests/test_reduced_structure_cross_engine.py) | 266 |
+| Total | 1140 |
 
 ## 5. SageMath Test Inventory
 
@@ -356,7 +357,8 @@ Total test count: 787.
 | Projective algebraic sets | 80 |
 | SymPy and cross-engine validation | 135 |
 | Projective cross-engine infrastructure | 664 |
-| Total | 1023 |
+| Reduced structure cross-engine verification | 266 |
+| Total | 1289 |
 
 The Python algebraic geometry module contains:
 
@@ -431,9 +433,11 @@ over selected prime fields.
 Equality of underlying point sets is distinguished
 from equality of ideals and scheme structures.
 
-Additional finite-field projective tests and
-permanent projective cross-engine comparisons
-remain under development.
+Permanent finite-field projective tests and selected
+cross-engine point-set, ideal-operation, radical,
+quotient ring, and nilpotency comparisons are implemented.
+Further projective and cross-engine validation remains
+under development.
 
 See [Computational Algebraic Geometry](algebraic_geometry.md)
 for mathematical definitions, algorithms, detailed
@@ -610,7 +614,7 @@ The recorded full regression produced:
 
 | Validation | Result |
 |---|---|
-| Python regression | 874 passed |
+| Python regression | 1140 passed |
 | SageMath regression | 274 passed |
 | Ruff lint checks | Passed |
 | Python dependency integrity | 48 compatible packages |
@@ -621,8 +625,8 @@ environment were:
 
 | Test suite | Time |
 |---|---:|
-| Python regression | 18.55 seconds |
-| SageMath regression | 7.130 seconds |
+| Python regression | 27.85 seconds |
+| SageMath regression | 6.893 seconds |
 
 These times describe a specific local execution
 and are not guaranteed performance targets.
@@ -636,7 +640,7 @@ The Groebner basis benchmark performs 60 measured
 computations under the recorded configuration.
 
 These computations are not included in the
-1148-test regression count.
+1414-test regression count.
 
 See [Benchmark Methodology](benchmark_methodology.md).
 
@@ -680,3 +684,47 @@ validation workflows remain under development.
 - Expanded cross-library verification
 - Automated regression workflows
 - Reproducibility checks from clean clones
+
+## Reduced Structure Test Inventory
+
+The module contains five test function definitions
+and 266 collected parameterized test cases.
+
+| Validation category | Tests |
+|---|---:|
+| Radical ideal cross-engine comparisons | 84 |
+| Nonmonomial input rejection | 7 |
+| Redundant generator invariance | 7 |
+| Reduced quotient ring cross-engine comparisons | 84 |
+| Nilpotency cross-engine comparisons | 84 |
+| Total | 266 |
+
+The main validation matrix combines twelve ideal
+structures with seven coefficient fields.
+
+The suite validates:
+
+- Exact monomial radical computation.
+- Radical containment and idempotence.
+- Reduced quotient ring classification.
+- Integral domains and zero rings.
+- Exact normal forms and quotient kernels.
+- Quotient homomorphism identities.
+- Explicit nonzero zero-divisor witnesses.
+- Nilpotent element classification.
+- Minimal positive nilpotency indices.
+- Nilradical ideal powers and vanishing indices.
+
+The zero element and zero ideal use the smallest
+positive vanishing exponent convention.
+
+The nilpotency power bound is eight for the selected
+examples. Non-nilpotent classifications additionally
+use exact radical membership.
+
+The independent radical implementation is restricted
+to monomial ideals. The suite does not establish
+general primary decomposition, geometric reducedness,
+or universal correctness of the computational engines.
+
+Recorded targeted regression: 266 passed in 10.02 seconds.
