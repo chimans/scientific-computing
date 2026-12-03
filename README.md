@@ -4,7 +4,7 @@
 ![Python](https://img.shields.io/badge/Python-3.12.16-blue)
 ![SageMath](https://img.shields.io/badge/SageMath-10.9-orange)
 ![Architecture](https://img.shields.io/badge/architecture-ARM64-lightgrey)
-![Validation](https://img.shields.io/badge/recorded_tests-432_passed-brightgreen)
+![Validation](https://img.shields.io/badge/recorded_tests-472_passed-brightgreen)
 
 A computational mathematics research laboratory focused on
 exact algebra, numerical computation, algebraic geometry,
@@ -35,16 +35,16 @@ and documented computational experiments.
 | Abstract Algebra and Group Theory | 25 |
 | Computational Number Theory | 25 |
 | Finite Fields | 40 |
-| Algebraic Geometry | 307 |
-| **Total** | **432** |
+| Algebraic Geometry | 347 |
+| **Total** | **472** |
 
 ### Test Execution Environments
 
 | Runtime | Framework | Passing tests |
 |---|---|---:|
 | Python 3.12.16 | pytest | 210 |
-| SageMath 10.9 | unittest | 222 |
-| **Total** | | **432** |
+| SageMath 10.9 | unittest | 262 |
+| **Total** | | **472** |
 
 These counts describe the recorded local validation
 checkpoint, not a continuous integration result.
@@ -52,7 +52,7 @@ checkpoint, not a continuous integration result.
 ## Computational Algebraic Geometry
 
 The current algebraic geometry module contains
-307 permanent mathematical test cases.
+347 permanent mathematical test cases.
 
 | Research module | Tests |
 |---|---:|
@@ -61,9 +61,9 @@ The current algebraic geometry module contains
 | Groebner Bases | 35 |
 | Affine Algebraic Varieties | 30 |
 | Foundational Projective Geometry | 24 |
-| Projective Algebraic Sets | 28 |
+| Projective Algebraic Sets | 68 |
 | SymPy and Cross-engine Verification | 135 |
-| **Total** | **307** |
+| **Total** | **347** |
 
 Validated topics include:
 
@@ -84,6 +84,11 @@ Validated topics include:
 - Projective algebraic set construction
 - Projective point membership
 - Homogeneous defining ideals
+- Projective unions and intersections
+- Empty projective sets and irrelevant ideals
+- Saturation of homogeneous ideals
+- Radical ideals and reduced projective structures
+- Nilpotent elements in homogeneous quotient rings
 
 Projective algebraic geometry remains under development.
 
@@ -247,7 +252,7 @@ sage -python -m unittest discover -s sage_tests -v
 Recorded result:
 
 ```text
-Ran 222 tests
+Ran 262 tests
 OK
 ```
 
@@ -427,5 +432,5 @@ Chiman Soltanian
 
 Active research and development.
 
-Current recorded milestone: 432 passing mathematical tests,
-including 307 algebraic geometry test cases.
+Current recorded milestone: 472 passing mathematical tests,
+including 347 algebraic geometry test cases.

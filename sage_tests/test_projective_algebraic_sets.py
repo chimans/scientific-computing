@@ -620,5 +620,690 @@ class TestProjectiveDefiningIdeals(unittest.TestCase):
                 self.assertEqual(B(g), 0)
 
 
+class TestProjectiveUnion(unittest.TestCase):
+    """Validate unions of projective algebraic sets."""
+
+    def setUp(self):
+        self.P = ProjectiveSpace(QQ, 2, names=("x", "y", "z"))
+        self.R = self.P.coordinate_ring()
+        self.x, self.y, self.z = self.R.gens()
+
+    def test_union_of_two_lines(self):
+        x, y = self.x, self.y
+        I = self.R.ideal(x)
+        J = self.R.ideal(y)
+
+        U = I.intersection(J)
+
+        self.assertEqual(U, self.R.ideal(x * y))
+        self.assertEqual(self.P.subscheme(U.gens()).dimension(), 1)
+
+    def test_intersection_and_product_of_ideals(self):
+        x, y = self.x, self.y
+        I = self.R.ideal(x)
+        J = self.R.ideal(x, y)
+
+        self.assertEqual(I.intersection(J), I)
+        self.assertEqual(I * J, self.R.ideal(x**2, x * y))
+        self.assertNotEqual(I.intersection(J), I * J)
+
+    def test_equal_radicals_of_distinct_ideals(self):
+        x, y = self.x, self.y
+        I = self.R.ideal(x)
+        J = self.R.ideal(x, y)
+
+        self.assertEqual(
+            I.intersection(J).radical(),
+            (I * J).radical(),
+        )
+
+    def test_union_of_line_and_conic(self):
+        x, y, z = self.x, self.y, self.z
+        f = x * z - y**2
+
+        I = self.R.ideal(z)
+        J = self.R.ideal(f)
+        U = I.intersection(J)
+
+        self.assertEqual(U, self.R.ideal(z * f))
+        self.assertEqual((z * f).total_degree(), 3)
+        self.assertEqual(self.P.subscheme(U.gens()).dimension(), 1)
+
+    def test_union_of_three_lines(self):
+        x, y, z = self.x, self.y, self.z
+
+        U = self.R.ideal(x).intersection(self.R.ideal(y)).intersection(self.R.ideal(z))
+
+        self.assertEqual(U, self.R.ideal(x * y * z))
+
+    def test_union_of_coordinate_points(self):
+        x, y, z = self.x, self.y, self.z
+
+        I = self.R.ideal(y, z)
+        J = self.R.ideal(x, z)
+        K = self.R.ideal(x, y)
+
+        U = I.intersection(J).intersection(K)
+
+        self.assertEqual(U, self.R.ideal(x * y, x * z, y * z))
+        self.assertEqual(self.P.subscheme(U.gens()).dimension(), 0)
+
+    def test_union_algebraic_identities(self):
+        x, y, z = self.x, self.y, self.z
+
+        I = self.R.ideal(x)
+        J = self.R.ideal(y)
+        K = self.R.ideal(z)
+        zero = self.R.ideal(0)
+        unit = self.R.ideal(1)
+
+        self.assertEqual(I.intersection(J), J.intersection(I))
+        self.assertEqual(
+            I.intersection(J).intersection(K),
+            I.intersection(J.intersection(K)),
+        )
+        self.assertEqual(I.intersection(I), I)
+        self.assertEqual(I.intersection(I + J), I)
+        self.assertEqual(I.intersection(zero), zero)
+        self.assertEqual(I.intersection(unit), I)
+
+    def test_finite_field_union_counts(self):
+        for p in (2, 3, 5, 7, 17, 101):
+            with self.subTest(p=p):
+                P = ProjectiveSpace(GF(p), 2, names=("x", "y", "z"))
+
+                two_lines = 0
+                three_lines = 0
+                line_conic = 0
+
+                for point in P:
+                    a, b, c = tuple(point)
+
+                    self.assertEqual(
+                        a * b == 0,
+                        a == 0 or b == 0,
+                    )
+                    self.assertEqual(
+                        a * b * c == 0,
+                        a == 0 or b == 0 or c == 0,
+                    )
+                    self.assertEqual(
+                        c * (a * c - b**2) == 0,
+                        c == 0 or a * c - b**2 == 0,
+                    )
+
+                    two_lines += int(a * b == 0)
+                    three_lines += int(a * b * c == 0)
+                    line_conic += int(c * (a * c - b**2) == 0)
+
+                self.assertEqual(two_lines, 2 * p + 1)
+                self.assertEqual(three_lines, 3 * p)
+                self.assertEqual(line_conic, 2 * p + 1)
+
+
+class TestProjectiveIntersection(unittest.TestCase):
+    """Validate intersections of projective algebraic sets."""
+
+    def setUp(self):
+        self.P = ProjectiveSpace(QQ, 2, names=("x", "y", "z"))
+        self.R = self.P.coordinate_ring()
+        self.x, self.y, self.z = self.R.gens()
+        self.f = self.x * self.z - self.y**2
+
+    def test_intersection_of_two_lines(self):
+        x, y = self.x, self.y
+
+        I = self.R.ideal(x) + self.R.ideal(y)
+
+        self.assertEqual(I, self.R.ideal(x, y))
+        self.assertEqual(self.P.subscheme(I.gens()).dimension(), 0)
+
+    def test_intersection_of_three_lines(self):
+        x, y, z = self.x, self.y, self.z
+
+        I = self.R.ideal(x) + self.R.ideal(y) + self.R.ideal(z)
+
+        self.assertEqual(I, self.R.ideal(x, y, z))
+        self.assertEqual(I.radical(), I)
+
+    def test_secant_line_and_conic(self):
+        x, y, z = self.x, self.y, self.z
+
+        I = self.R.ideal(self.f, x - z)
+
+        self.assertEqual(I, self.R.ideal(x - z, y**2 - z**2))
+        self.assertEqual(I.radical(), I)
+
+        J = self.R.ideal(x - z, y - z)
+        K = self.R.ideal(x - z, y + z)
+
+        self.assertEqual(I, J.intersection(K))
+
+    def test_tangent_line_and_conic(self):
+        x, y = self.x, self.y
+
+        I = self.R.ideal(self.f, x)
+
+        self.assertEqual(I, self.R.ideal(x, y**2))
+        self.assertEqual(I.radical(), self.R.ideal(x, y))
+        self.assertNotEqual(I, I.radical())
+
+        Q = self.R.quotient(I)
+
+        self.assertNotEqual(Q(y), 0)
+        self.assertEqual(Q(y) ** 2, 0)
+
+    def test_external_line_and_conic(self):
+        from sage.all import QQbar
+
+        x, y, z = self.x, self.y, self.z
+
+        I = self.R.ideal(self.f, x + z)
+
+        self.assertEqual(I, self.R.ideal(x + z, y**2 + z**2))
+        self.assertEqual(self.P.subscheme(I.gens()).dimension(), 0)
+
+        roots = (QQbar(-1).sqrt(), -QQbar(-1).sqrt())
+
+        self.assertEqual(len(set(roots)), 2)
+
+        for root in roots:
+            self.assertEqual(root**2 + 1, 0)
+            for polynomial in I.gens():
+                self.assertEqual(polynomial(-1, root, 1), 0)
+
+    def test_intersection_of_reducible_conics(self):
+        x, y, z = self.x, self.y, self.z
+
+        I = self.R.ideal(x**2 - z**2, y**2 - z**2)
+
+        point_ideals = [
+            self.R.ideal(x - a * z, y - b * z) for a in (-1, 1) for b in (-1, 1)
+        ]
+
+        J = point_ideals[0]
+
+        for point_ideal in point_ideals[1:]:
+            J = J.intersection(point_ideal)
+
+        self.assertEqual(I, J)
+        self.assertEqual(I.radical(), I)
+        self.assertEqual(self.P.subscheme(I.gens()).dimension(), 0)
+
+    def test_intersection_algebraic_identities(self):
+        x, y, z = self.x, self.y, self.z
+
+        I = self.R.ideal(x)
+        J = self.R.ideal(y)
+        K = self.R.ideal(z)
+        zero = self.R.ideal(0)
+        unit = self.R.ideal(1)
+
+        self.assertEqual(I + J, J + I)
+        self.assertEqual((I + J) + K, I + (J + K))
+        self.assertEqual(I + I, I)
+        self.assertEqual(I + I.intersection(J), I)
+        self.assertEqual(I + zero, I)
+        self.assertEqual(I + unit, unit)
+
+    def test_finite_field_intersection_counts(self):
+        for p in (2, 3, 5, 7, 17, 101):
+            with self.subTest(p=p):
+                P = ProjectiveSpace(GF(p), 2, names=("x", "y", "z"))
+
+                counts = [0] * 6
+
+                for point in P:
+                    a, b, c = tuple(point)
+                    f = a * c - b**2
+
+                    conditions = (
+                        a == 0 and b == 0,
+                        a == 0 and b == 0 and c == 0,
+                        f == 0 and a == c,
+                        f == 0 and a == 0,
+                        f == 0 and a + c == 0,
+                        a**2 == c**2 and b**2 == c**2,
+                    )
+
+                    for index, condition in enumerate(conditions):
+                        counts[index] += int(condition)
+
+                external = 1 if p == 2 else 2 if p % 4 == 1 else 0
+
+                expected = [
+                    1,
+                    0,
+                    1 if p == 2 else 2,
+                    1,
+                    external,
+                    1 if p == 2 else 4,
+                ]
+
+                self.assertEqual(counts, expected)
+
+
+class TestProjectiveEmptySetsAndSaturation(unittest.TestCase):
+    """Validate projective emptiness and ideal saturation."""
+
+    def setUp(self):
+        self.P = ProjectiveSpace(QQ, 2, names=("x", "y", "z"))
+        self.R = self.P.coordinate_ring()
+        self.x, self.y, self.z = self.R.gens()
+        self.M = self.R.ideal(self.x, self.y, self.z)
+        self.zero = self.R.ideal(0)
+        self.unit = self.R.ideal(1)
+
+    def test_irrelevant_ideal(self):
+        self.assertEqual(self.M.radical(), self.M)
+        self.assertEqual(self.M.dimension(), 0)
+        self.assertNotEqual(self.M, self.unit)
+
+        for variable in self.R.gens():
+            self.assertIn(variable, self.M)
+
+    def test_unit_ideal(self):
+        self.assertIn(self.R.one(), self.unit)
+        self.assertEqual(self.unit.radical(), self.unit)
+
+        for variable in self.R.gens():
+            self.assertIn(variable, self.unit)
+
+    def test_zero_ideal(self):
+        self.assertEqual(self.zero.radical(), self.zero)
+        self.assertEqual(self.zero.dimension(), 3)
+        self.assertNotIn(self.R.one(), self.zero)
+        self.assertEqual(self.P.subscheme([]).dimension(), 2)
+
+    def test_powers_of_irrelevant_ideal(self):
+        for exponent in range(1, 5):
+            with self.subTest(exponent=exponent):
+                I = self.M**exponent
+
+                self.assertEqual(I.radical(), self.M)
+                self.assertEqual(I.dimension(), 0)
+
+                for variable in self.R.gens():
+                    self.assertIn(variable**exponent, I)
+
+                    if exponent > 1:
+                        self.assertNotIn(variable ** (exponent - 1), I)
+
+    def test_pure_power_ideal(self):
+        x, y, z = self.x, self.y, self.z
+        I = self.R.ideal(x**2, y**3, z**4)
+
+        self.assertEqual(I.radical(), self.M)
+        self.assertEqual(I.dimension(), 0)
+
+        Q = self.R.quotient(I)
+
+        for variable, exponent in ((x, 2), (y, 3), (z, 4)):
+            with self.subTest(variable=variable):
+                self.assertEqual(Q(variable) ** exponent, 0)
+                self.assertNotEqual(Q(variable) ** (exponent - 1), 0)
+
+    def test_minimal_containment_exponent(self):
+        x, y, z = self.x, self.y, self.z
+        I = self.R.ideal(x**2, y**3, z**4)
+
+        witness = x * y**2 * z**3
+
+        self.assertIn(witness, self.M**6)
+        self.assertNotIn(witness, I)
+
+        for generator in (self.M**7).gens():
+            self.assertIn(generator, I)
+
+    def test_saturation_of_irrelevant_ideal(self):
+        for exponent in range(1, 5):
+            with self.subTest(exponent=exponent):
+                I = self.M**exponent
+                saturated, _ = I.saturation(self.M)
+
+                self.assertEqual(saturated, self.unit)
+
+    def test_saturation_of_pure_power_ideal(self):
+        x, y, z = self.x, self.y, self.z
+        I = self.R.ideal(x**2, y**3, z**4)
+
+        saturated, _ = I.saturation(self.M)
+
+        self.assertEqual(saturated, self.unit)
+
+    def test_removal_of_irrelevant_components(self):
+        x = self.x
+        J = self.R.ideal(x)
+        I = J * self.M
+
+        saturated, _ = I.saturation(self.M)
+
+        self.assertNotEqual(I, J)
+        self.assertEqual(saturated, J)
+        self.assertEqual(I.radical(), J.radical())
+
+        self.assertNotIn(x, I)
+        self.assertIn(x, saturated)
+
+    def test_saturation_idempotence(self):
+        x, y, z = self.x, self.y, self.z
+
+        ideals = (
+            self.zero,
+            self.unit,
+            self.M,
+            self.M**3,
+            self.R.ideal(x) * self.M,
+            self.R.ideal(x * z - y**2),
+        )
+
+        for I in ideals:
+            with self.subTest(ideal=I):
+                first, _ = I.saturation(self.M)
+                second, _ = first.saturation(self.M)
+
+                self.assertEqual(first, second)
+
+                for generator in I.gens():
+                    self.assertIn(generator, first)
+
+    def test_rational_vs_geometric_emptiness(self):
+        from sage.all import QQbar
+
+        x, y, z = self.x, self.y, self.z
+        I = self.R.ideal(x + z, y**2 + z**2)
+
+        saturated, _ = I.saturation(self.M)
+
+        self.assertNotEqual(saturated, self.unit)
+        self.assertEqual(self.P.subscheme(I.gens()).dimension(), 0)
+
+        root = QQbar(-1).sqrt()
+
+        for value in (root, -root):
+            for polynomial in I.gens():
+                self.assertEqual(polynomial(-1, value, 1), 0)
+
+        self.assertEqual(len({root, -root}), 2)
+
+    def test_finite_field_empty_sets(self):
+        for p in (2, 3, 5, 7, 17, 101):
+            with self.subTest(p=p):
+                P = ProjectiveSpace(GF(p), 2, names=("x", "y", "z"))
+                R = P.coordinate_ring()
+                x, y, z = R.gens()
+                M = R.ideal(x, y, z)
+
+                ideals = (
+                    R.ideal(1),
+                    M,
+                    M**2,
+                    M**3,
+                    R.ideal(x**2, y**3, z**4),
+                    R.ideal(x**3, y**2, z**2),
+                    R.ideal(x, y, z**5),
+                )
+
+                counts = [0] * len(ideals)
+                candidates = 0
+
+                generators = [tuple(I.gens()) for I in ideals]
+
+                for point in P:
+                    coordinates = tuple(point)
+                    candidates += 1
+
+                    for index, equations in enumerate(generators):
+                        member = all(f(*coordinates) == 0 for f in equations)
+                        counts[index] += int(member)
+
+                self.assertEqual(candidates, p**2 + p + 1)
+                self.assertEqual(counts, [0] * len(ideals))
+
+
+class TestProjectiveRadicalAndReducedStructure(unittest.TestCase):
+    """Validate radical ideals and reduced projective structures."""
+
+    def setUp(self):
+        self.P = ProjectiveSpace(QQ, 2, names=("x", "y", "z"))
+        self.R = self.P.coordinate_ring()
+        self.x, self.y, self.z = self.R.gens()
+
+    def test_radical_of_prime_ideal(self):
+        x, y = self.x, self.y
+
+        ideals = (
+            self.R.ideal(x),
+            self.R.ideal(x, y),
+            self.R.ideal(0),
+        )
+
+        for I in ideals:
+            with self.subTest(ideal=I):
+                self.assertTrue(I.is_prime())
+                self.assertEqual(I.radical(), I)
+
+    def test_radical_of_double_line(self):
+        x = self.x
+
+        I = self.R.ideal(x**2)
+        J = self.R.ideal(x)
+
+        self.assertNotEqual(I, J)
+        self.assertEqual(I.radical(), J)
+        self.assertNotIn(x, I)
+        self.assertIn(x**2, I)
+
+        self.assertEqual(
+            self.P.subscheme(I.gens()).dimension(),
+            self.P.subscheme(J.gens()).dimension(),
+        )
+
+    def test_radical_of_higher_powers(self):
+        x = self.x
+        I = self.R.ideal(x)
+
+        for exponent in range(1, 7):
+            with self.subTest(exponent=exponent):
+                J = I**exponent
+
+                self.assertEqual(J.radical(), I)
+                self.assertIn(x**exponent, J)
+
+                if exponent > 1:
+                    self.assertNotIn(x ** (exponent - 1), J)
+
+    def test_radical_of_mixed_monomials(self):
+        x, y, z = self.x, self.y, self.z
+
+        cases = (
+            (
+                self.R.ideal(x**2 * y**3),
+                self.R.ideal(x * y),
+            ),
+            (
+                self.R.ideal(x**3 * y**2 * z**4),
+                self.R.ideal(x * y * z),
+            ),
+            (
+                self.R.ideal(x**2, y**3),
+                self.R.ideal(x, y),
+            ),
+        )
+
+        for I, expected in cases:
+            with self.subTest(ideal=I):
+                self.assertEqual(I.radical(), expected)
+
+    def test_radical_idempotence(self):
+        x, y, z = self.x, self.y, self.z
+
+        ideals = (
+            self.R.ideal(0),
+            self.R.ideal(1),
+            self.R.ideal(x**2),
+            self.R.ideal(x**2, y**3),
+            self.R.ideal(x**2 * y**3),
+            self.R.ideal(x * z - y**2),
+        )
+
+        for I in ideals:
+            with self.subTest(ideal=I):
+                radical = I.radical()
+
+                self.assertEqual(radical.radical(), radical)
+
+                for generator in I.gens():
+                    self.assertIn(generator, radical)
+
+    def test_radical_of_ideal_products(self):
+        x, y = self.x, self.y
+
+        I = self.R.ideal(x**2)
+        J = self.R.ideal(y**3)
+
+        expected = I.radical().intersection(J.radical())
+
+        self.assertEqual((I * J).radical(), expected)
+        self.assertEqual(expected, self.R.ideal(x * y))
+
+    def test_radical_of_ideal_intersections(self):
+        x, y = self.x, self.y
+
+        I = self.R.ideal(x**2)
+        J = self.R.ideal(x, y**2)
+
+        intersection = I.intersection(J)
+        product = I * J
+
+        expected = I.radical().intersection(J.radical())
+
+        self.assertNotEqual(intersection, product)
+        self.assertEqual(intersection.radical(), expected)
+        self.assertEqual(product.radical(), expected)
+        self.assertEqual(expected, self.R.ideal(x))
+
+    def test_nilpotent_elements(self):
+        x = self.x
+
+        for exponent in range(2, 7):
+            with self.subTest(exponent=exponent):
+                I = self.R.ideal(x**exponent)
+                Q = self.R.quotient(I)
+                a = Q(x)
+
+                self.assertNotEqual(a, 0)
+                self.assertEqual(a**exponent, 0)
+                self.assertNotEqual(a ** (exponent - 1), 0)
+
+    def test_reduced_quotient_ring(self):
+        x, y, z = self.x, self.y, self.z
+
+        I = self.R.ideal(x)
+        Q = self.R.quotient(I)
+
+        self.assertEqual(I.radical(), I)
+        self.assertTrue(I.is_prime())
+
+        self.assertEqual(Q(x), 0)
+        self.assertNotEqual(Q(y), 0)
+        self.assertNotEqual(Q(z), 0)
+        self.assertNotEqual(Q(y) * Q(z), 0)
+
+    def test_non_reduced_zero_dimensional_scheme(self):
+        x, y = self.x, self.y
+
+        I = self.R.ideal(x, y**2)
+        J = self.R.ideal(x, y)
+
+        X = self.P.subscheme(I.gens())
+        Y = self.P.subscheme(J.gens())
+
+        self.assertEqual(X.dimension(), 0)
+        self.assertEqual(Y.dimension(), 0)
+
+        self.assertNotEqual(I, J)
+        self.assertEqual(I.radical(), J)
+
+        Q = self.R.quotient(I)
+
+        self.assertNotEqual(Q(y), 0)
+        self.assertEqual(Q(y) ** 2, 0)
+
+    def test_characteristic_dependent_reduction(self):
+        for p in (2, 3, 5, 7, 17):
+            with self.subTest(p=p):
+                P = ProjectiveSpace(GF(p), 2, names=("x", "y", "z"))
+                R = P.coordinate_ring()
+                x, y, _z = R.gens()
+
+                I = R.ideal(x**2 - y**2)
+
+                if p == 2:
+                    self.assertEqual(
+                        x**2 - y**2,
+                        (x - y) ** 2,
+                    )
+                    self.assertEqual(I.radical(), R.ideal(x - y))
+                    self.assertNotEqual(I.radical(), I)
+                else:
+                    expected = R.ideal(x - y).intersection(R.ideal(x + y))
+
+                    self.assertEqual(I, expected)
+                    self.assertEqual(I.radical(), I)
+
+    def test_finite_field_point_set_equivalence(self):
+        for p in (2, 3, 5, 7, 17, 101):
+            with self.subTest(p=p):
+                P = ProjectiveSpace(GF(p), 2, names=("x", "y", "z"))
+                R = P.coordinate_ring()
+                x, y, z = R.gens()
+
+                pairs = (
+                    (
+                        R.ideal(x**2),
+                        R.ideal(x),
+                        p + 1,
+                    ),
+                    (
+                        R.ideal(x**2 * y**3),
+                        R.ideal(x * y),
+                        2 * p + 1,
+                    ),
+                    (
+                        R.ideal(x, y**2),
+                        R.ideal(x, y),
+                        1,
+                    ),
+                    (
+                        R.ideal((x * z - y**2) ** 2),
+                        R.ideal(x * z - y**2),
+                        p + 1,
+                    ),
+                )
+
+                points = [tuple(point) for point in P]
+
+                self.assertEqual(len(points), p**2 + p + 1)
+
+                for I, J, expected in pairs:
+                    self.assertEqual(I.radical(), J)
+
+                    original = {
+                        point
+                        for point in points
+                        if all(f(*point) == 0 for f in I.gens())
+                    }
+
+                    reduced = {
+                        point
+                        for point in points
+                        if all(f(*point) == 0 for f in J.gens())
+                    }
+
+                    self.assertEqual(original, reduced)
+                    self.assertEqual(len(original), expected)
+
+
 if __name__ == "__main__":
     unittest.main()

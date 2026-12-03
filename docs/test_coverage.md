@@ -11,16 +11,16 @@ checks, algebraic identities, exhaustive enumeration,
 and cross-engine comparisons.
 
 The current validation checkpoint was recorded on
-2026-12-02.
+2026-12-03.
 
 ## 2. Validation Summary
 
 | Metric | Value |
 |---|---:|
 | Permanent Python tests | 210 |
-| Permanent SageMath tests | 222 |
-| Total permanent tests | 432 |
-| Passing tests | 432 |
+| Permanent SageMath tests | 262 |
+| Total permanent tests | 472 |
+| Passing tests | 472 |
 | Failed tests in recorded regression | 0 |
 | Python test modules | 5 |
 | SageMath test modules | 8 |
@@ -28,7 +28,7 @@ The current validation checkpoint was recorded on
 | Compatible Python packages | 48 |
 | Permanent benchmark scripts | 1 |
 
-All 432 collected test cases passed in the recorded
+All 472 collected test cases passed in the recorded
 regression run.
 
 This is a test pass rate of 100 percent, not a
@@ -44,10 +44,10 @@ mathematical completeness.
 | Abstract algebra and group theory | 25 |
 | Computational number theory | 25 |
 | Finite fields | 40 |
-| Computational algebraic geometry | 307 |
-| Total | 432 |
+| Computational algebraic geometry | 347 |
+| Total | 472 |
 
-Algebraic geometry represents approximately 71.1
+Algebraic geometry represents approximately 73.5
 percent of the currently collected test cases.
 
 The distribution reflects the current development
@@ -81,9 +81,9 @@ framework within the SageMath runtime.
 | [test_groebner_bases.py](../sage_tests/test_groebner_bases.py) | 35 |
 | [test_ideal_operations.py](../sage_tests/test_ideal_operations.py) | 30 |
 | [test_multivariate_polynomials.py](../sage_tests/test_multivariate_polynomials.py) | 25 |
-| [test_projective_algebraic_sets.py](../sage_tests/test_projective_algebraic_sets.py) | 28 |
+| [test_projective_algebraic_sets.py](../sage_tests/test_projective_algebraic_sets.py) | 68 |
 | [test_projective_varieties.py](../sage_tests/test_projective_varieties.py) | 24 |
-| Total | 222 |
+| Total | 262 |
 
 ## 6. Numerical Linear Algebra
 
@@ -343,7 +343,7 @@ implementation.
 
 ## 11. Computational Algebraic Geometry
 
-Total test count: 307.
+Total test count: 347.
 
 | Component | Tests |
 |---|---:|
@@ -352,9 +352,9 @@ Total test count: 307.
 | Groebner bases | 35 |
 | Affine varieties | 30 |
 | Foundational projective geometry | 24 |
-| Projective algebraic sets | 28 |
+| Projective algebraic sets | 68 |
 | SymPy and cross-engine validation | 135 |
-| Total | 307 |
+| Total | 347 |
 
 The Python algebraic geometry module contains:
 
@@ -377,10 +377,32 @@ canonical representations and exact point sets.
 
 Projective geometry coverage currently includes
 projective space, homogeneous polynomials,
-homogeneous ideals, and initial projective algebraic sets.
+homogeneous ideals, and projective algebraic sets.
 
-The remaining projective geometry modules are
-under development.
+The permanent projective algebraic set module contains:
+
+| Validation category | Tests |
+|---|---:|
+| Projective construction | 12 |
+| Point membership | 8 |
+| Defining ideals | 8 |
+| Projective unions | 8 |
+| Projective intersections | 8 |
+| Empty sets and saturation | 12 |
+| Radical and reduced structures | 12 |
+| Total | 68 |
+
+The suite includes exact ideal operations,
+quotient ring identities, nilpotent elements,
+saturation, and exhaustive point enumeration
+over selected prime fields.
+
+Equality of underlying point sets is distinguished
+from equality of ideals and scheme structures.
+
+Additional finite-field projective tests and
+permanent projective cross-engine comparisons
+remain under development.
 
 See [Computational Algebraic Geometry](algebraic_geometry.md)
 for mathematical definitions, algorithms, detailed
@@ -493,7 +515,7 @@ The recorded full regression produced:
 | Validation | Result |
 |---|---|
 | Python regression | 210 passed |
-| SageMath regression | 222 passed |
+| SageMath regression | 262 passed |
 | Ruff lint checks | Passed |
 | Python dependency integrity | 48 compatible packages |
 | Benchmark basis verification | Passed |
@@ -518,7 +540,7 @@ The Groebner basis benchmark performs 60 measured
 computations under the recorded configuration.
 
 These computations are not included in the
-432-test regression count.
+472-test regression count.
 
 See [Benchmark Methodology](benchmark_methodology.md).
 

@@ -10,8 +10,8 @@ The implementation combines exact symbolic computation,
 finite field arithmetic, independent computational engines,
 and automated mathematical validation.
 
-The current checkpoint contains 307 algebraic geometry
-test cases within a laboratory-wide suite of 432 tests.
+The current checkpoint contains 347 algebraic geometry
+test cases within a laboratory-wide suite of 472 tests.
 
 ## 2. Research Objectives
 
@@ -504,8 +504,24 @@ Projective geometry is currently under development.
 
 ### 4.6 Projective Algebraic Sets
 
-Projective algebraic sets are defined by homogeneous
-polynomial equations in projective space.
+Let $k$ be a field and let
+
+$$
+R=k[x_0,\ldots,x_n]
+$$
+
+be the standard graded homogeneous coordinate ring
+of projective space.
+
+A homogeneous ideal $I\subseteq R$ defines a
+projective algebraic set through its homogeneous
+vanishing equations.
+
+The corresponding projective scheme is
+
+$$
+X=\operatorname{Proj}(R/I).
+$$
 
 The permanent test module validates:
 
@@ -520,19 +536,237 @@ The permanent test module validates:
 - Homogeneous quotient ring relations
 - Finite-field construction and membership
 
+#### 4.6.1 Projective Unions
+
+For homogeneous ideals $I$ and $J$,
+
+$$
+V_+(I\cap J)=V_+(IJ)
+=V_+(I)\cup V_+(J).
+$$
+
+The ideal product and ideal intersection need not
+be equal, even when they define the same
+underlying algebraic set.
+
+For example, in $k[x,y,z]$, let
+
+$$
+I=(x),\qquad J=(x,y).
+$$
+
+Then
+
+$$
+I\cap J=(x),
+$$
+
+whereas
+
+$$
+IJ=(x^2,xy).
+$$
+
+Their radicals are equal, but their algebraic
+structures differ.
+
+Permanent validation includes:
+
+- Unions of two and three projective lines
+- Unions of a projective line and a conic
+- Unions of coordinate points
+- Nested homogeneous ideals
+- Radical equivalence of ideal constructions
+- Algebraic identities for set operations
+- Exhaustive point counts over selected prime fields
+
+#### 4.6.2 Projective Intersections
+
+For homogeneous ideals $I$ and $J$,
+
+$$
+V_+(I+J)=V_+(I)\cap V_+(J).
+$$
+
+The intersection of the conic
+
+$$
+xz-y^2=0
+$$
+
+with the line $x=0$ is defined by
+
+$$
+(x,y^2).
+$$
+
+Its radical is
+
+$$
+\sqrt{(x,y^2)}=(x,y).
+$$
+
+The underlying projective point is $[0:0:1]$,
+but the original intersection retains a
+non-reduced scheme structure.
+
+Permanent validation includes:
+
+- Intersections of projective lines
+- Secant intersections with conics
+- Tangent intersections and nilpotent elements
+- Intersections without rational points
+- Algebraic points over an algebraic closure
+- Intersections of reducible conics
+- Characteristic-dependent point counts
+- Algebraic identities for intersections
+
+#### 4.6.3 Empty Sets and Saturation
+
+The irrelevant ideal of the standard graded ring is
+
+$$
+R_+=(x_0,\ldots,x_n).
+$$
+
+For a homogeneous ideal $I$,
+
+$$
+\operatorname{Proj}(R/I)=\varnothing
+\iff R_+\subseteq\sqrt I.
+$$
+
+Equivalently, there exists an integer $N\geq1$
+such that
+
+$$
+R_+^N\subseteq I.
+$$
+
+The saturation of $I$ with respect to $R_+$ is
+
+$$
+I:R_+^\infty
+=
+\bigcup_{m\geq0}(I:R_+^m).
+$$
+
+Saturation removes irrelevant-ideal-supported
+components without changing the associated
+projective scheme.
+
+For example, consider
+
+$$
+I=(x^2,y^3,z^4).
+$$
+
+The smallest integer $N$ satisfying
+
+$$
+(x,y,z)^N\subseteq I
+$$
+
+is $N=7$.
+
+Indeed, the monomial $xy^2z^3$ has degree six
+and does not belong to $I$, whereas every
+monomial of degree seven belongs to $I$.
+
+Permanent validation includes:
+
+- Zero and unit ideals
+- The irrelevant ideal and its powers
+- Pure-power homogeneous ideals
+- Minimal containment exponents
+- Saturation and saturation idempotence
+- Removal of irrelevant components
+- Rational versus geometric emptiness
+- Exhaustive finite-field emptiness checks
+
+#### 4.6.4 Radical and Reduced Structures
+
+The radical of an ideal is
+
+$$
+\sqrt I=
+\{f\in R:\exists m\geq1,\ f^m\in I\}.
+$$
+
+Passing from an ideal to its radical preserves
+the underlying algebraic set:
+
+$$
+V_+(I)=V_+(\sqrt I).
+$$
+
+However, the quotient rings need not be isomorphic.
+
+The reduced quotient satisfies
+
+$$
+(R/I)_{\mathrm{red}}\cong R/\sqrt I.
+$$
+
+For example,
+
+$$
+I=(x^2),\qquad \sqrt I=(x).
+$$
+
+In $R/I$, the residue class of $x$ is nonzero
+but its square is zero.
+
+This distinguishes a non-reduced double line
+from its underlying reduced line.
+
+Characteristic-dependent factorization is also
+validated. In characteristic two,
+
+$$
+x^2-y^2=(x-y)^2,
+$$
+
+whereas in odd characteristic the factors
+$x-y$ and $x+y$ are distinct.
+
+Permanent validation includes:
+
+- Radicals of prime ideals
+- Radicals of powers and mixed monomial ideals
+- Radicals of ideal products and intersections
+- Radical idempotence
+- Reduced quotient rings
+- Nonzero nilpotent elements
+- Non-reduced zero-dimensional schemes
+- Characteristic-dependent reduction
+- Finite-field point-set equivalence
+
+#### 4.6.5 Permanent Test Inventory
+
 | Component | Tests |
 |---|---:|
 | Construction | 12 |
 | Point membership | 8 |
 | Defining ideals | 8 |
-| Total | 28 |
+| Projective unions | 8 |
+| Projective intersections | 8 |
+| Empty sets and saturation | 12 |
+| Radical and reduced structures | 12 |
+| Total | 68 |
 
 Permanent test module:
 
 [sage_tests/test_projective_algebraic_sets.py](../sage_tests/test_projective_algebraic_sets.py)
 
-Additional projective algebraic geometry validation
-remains under development.
+These tests validate selected mathematical
+examples and identities rather than proving
+general theorems computationally.
+
+Additional finite-field projective validation
+and permanent cross-engine verification remain
+under development.
+
 
 ## 5. Cross-engine Mathematical Verification
 
@@ -617,9 +851,9 @@ Permanent Python test module:
 | Groebner bases | 35 |
 | Affine varieties | 30 |
 | Foundational projective geometry | 24 |
-| Projective algebraic sets | 28 |
+| Projective algebraic sets | 68 |
 | SymPy and cross-engine validation | 135 |
-| Total | 307 |
+| Total | 347 |
 
 These counts represent collected test cases.
 
@@ -695,7 +929,7 @@ uv pip check
 ```
 
 The recorded checkpoint contains 210 passing Python
-tests and 222 passing SageMath tests.
+tests and 262 passing SageMath tests.
 
 ## 8. Algorithm Benchmarking
 

@@ -147,7 +147,7 @@ sage -python -m unittest discover -s sage_tests
 
 Expected checkpoint result:
 
-    Ran 222 tests
+    Ran 262 tests
     OK
 
 ### 8.3 Combined Validation
@@ -157,8 +157,8 @@ The recorded checkpoint contains:
 | Test suite | Tests |
 |---|---:|
 | Python | 210 |
-| SageMath | 222 |
-| Total | 432 |
+| SageMath | 262 |
+| Total | 472 |
 
 These counts describe the current research checkpoint.
 

@@ -75,10 +75,11 @@ pyproject.toml: SHA256=2147010c1bd99d0e7e553c0dab24da89c9bf5d4ec346eeaa4b7b15f09
 uv.lock: SHA256=86546db49505fe0d38ded4d5979b32200637990ce54264761e35425506dffe0b
 
 [Recorded Validation Milestone]
+Validation date: 2026-12-03
 Python tests: 210
-SageMath tests: 222
-Total tests: 432
-Algebraic geometry tests: 307
+SageMath tests: 262
+Total tests: 472
+Algebraic geometry tests: 347
 Measured benchmark computations: 60
 
 [Scope]
