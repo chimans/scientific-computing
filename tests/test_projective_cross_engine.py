@@ -320,3 +320,391 @@ def test_invalid_characteristic_rejection(p):
 def test_invalid_projective_coordinates(coordinates, p):
     with pytest.raises(ValueError):
         normalize_projective(coordinates, p)
+
+
+# Projective point-set validation
+
+PROJECTIVE_SYSTEMS = {
+    "whole_space": ("0",),
+    "empty_set": ("1",),
+    "line": ("z",),
+    "point": ("x", "y"),
+    "conic": ("x*z-y**2",),
+    "cubic": ("y**2*z-x**3+x*z**2",),
+    "two_lines": ("x*y",),
+    "three_lines": ("x*y*z",),
+    "double_line": ("x**2",),
+    "irrelevant_ideal": ("x", "y", "z"),
+    "secant": ("x*z-y**2", "x-z"),
+    "tangent": ("x*z-y**2", "x"),
+    "external": ("x*z-y**2", "x+z"),
+    "two_conics": ("x**2-z**2", "y**2-z**2"),
+    "coordinate_points": ("x*y", "x*z", "y*z"),
+    "nonreduced_point": ("x**2", "y**2"),
+}
+
+POINT_SET_CONFIGURATIONS = tuple(
+    (p, name) for p in PRIMES for name in PROJECTIVE_SYSTEMS
+)
+
+
+def enumerate_projective_points(p, dimension=2):
+    """Enumerate disjoint normalized projective charts."""
+    from itertools import product
+
+    coefficient_domain(p)
+
+    if p == 0:
+        raise ValueError("A finite prime field is required.")
+
+    if type(dimension) is not int or dimension < 1:
+        raise ValueError("A positive integer dimension is required.")
+
+    return {
+        (0,) * pivot + (1,) + tail
+        for pivot in range(dimension + 1)
+        for tail in product(
+            range(p),
+            repeat=dimension - pivot,
+        )
+    }
+
+
+def evaluate_modular_terms(terms, point, p):
+    """Evaluate integer polynomial terms using modular arithmetic."""
+    result = 0
+
+    for exponents, coefficient in terms:
+        value = int(coefficient)
+
+        for coordinate, exponent in zip(
+            point,
+            exponents,
+            strict=True,
+        ):
+            value = (
+                value
+                * pow(
+                    coordinate,
+                    exponent,
+                    p,
+                )
+                % p
+            )
+
+        result = (result + value) % p
+
+    return result
+
+
+def projective_system_polynomials(name, p):
+    """Construct exact homogeneous SymPy polynomials."""
+    expressions = PROJECTIVE_SYSTEMS[name]
+
+    polynomials = tuple(
+        sp.Poly(
+            sp.sympify(
+                expression,
+                locals={"x": X, "y": Y, "z": Z},
+            ),
+            *VARIABLES,
+            domain=coefficient_domain(p),
+        )
+        for expression in expressions
+    )
+
+    assert all(
+        polynomial.is_zero or polynomial.is_homogeneous for polynomial in polynomials
+    )
+
+    return polynomials
+
+
+def python_projective_point_set(name, p, candidates):
+    """Compute projective zeros using modular term evaluation."""
+    polynomials = projective_system_polynomials(name, p)
+
+    terms = tuple(
+        canonical_polynomial(polynomial.as_expr(), p) for polynomial in polynomials
+    )
+
+    return {
+        point
+        for point in candidates
+        if all(
+            evaluate_modular_terms(polynomial, point, p) == 0 for polynomial in terms
+        )
+    }
+
+
+def sympy_projective_point_set(name, p, candidates):
+    """Compute projective zeros using native SymPy evaluation."""
+    polynomials = projective_system_polynomials(name, p)
+
+    return {
+        point
+        for point in candidates
+        if all(
+            polynomial.eval(dict(zip(VARIABLES, point, strict=True))) == 0
+            for polynomial in polynomials
+        )
+    }
+
+
+def projective_cardinality_oracle(name, p):
+    """Return known cardinalities for selected projective systems."""
+    counts = {
+        "whole_space": p**2 + p + 1,
+        "empty_set": 0,
+        "line": p + 1,
+        "point": 1,
+        "conic": p + 1,
+        "two_lines": 2 * p + 1,
+        "three_lines": 3 * p,
+        "double_line": p + 1,
+        "irrelevant_ideal": 0,
+        "secant": 1 if p == 2 else 2,
+        "tangent": 1,
+        "external": 1 if p == 2 else (2 if p % 4 == 1 else 0),
+        "two_conics": 1 if p == 2 else 4,
+        "coordinate_points": 3,
+        "nonreduced_point": 1,
+    }
+
+    return counts.get(name)
+
+
+SAGE_PROJECTIVE_POINT_WORKER = """
+import json
+import sys
+
+from sage.all import GF, ProjectiveSpace
+
+payload = json.load(sys.stdin)
+results = []
+spaces = {}
+
+for case in payload:
+    p = case["p"]
+
+    if p not in spaces:
+        spaces[p] = ProjectiveSpace(
+            GF(p),
+            2,
+            names=("x", "y", "z"),
+        )
+
+    P = spaces[p]
+    R = P.coordinate_ring()
+
+    equations = [
+        R(expression)
+        for expression in case["equations"]
+    ]
+
+    scheme = P.subscheme(equations)
+
+    points = []
+
+    for point in scheme.rational_points():
+        coordinates = tuple(point)
+
+        pivot = next(
+            value for value in coordinates if value
+        )
+
+        normalized = [
+            int(value / pivot) % p
+            for value in coordinates
+        ]
+
+        points.append(normalized)
+
+    results.append({
+        "id": case["id"],
+        "points": sorted(points),
+    })
+
+print(json.dumps(results))
+"""
+
+
+@pytest.fixture(scope="module")
+def projective_candidates():
+    """Cache normalized projective spaces for the prime fields."""
+    return {p: enumerate_projective_points(p) for p in PRIMES}
+
+
+@pytest.fixture(scope="module")
+def sage_projective_results():
+    """Compute all projective point sets in one Sage process."""
+    payload = [
+        {
+            "id": f"{p}/{name}",
+            "p": p,
+            "equations": PROJECTIVE_SYSTEMS[name],
+        }
+        for p, name in POINT_SET_CONFIGURATIONS
+    ]
+
+    results = run_sage_worker(
+        SAGE_PROJECTIVE_POINT_WORKER,
+        payload,
+    )
+
+    assert isinstance(results, list)
+    assert len(results) == len(payload)
+
+    indexed = {}
+
+    for result in results:
+        case_id = result["id"]
+        points = result["points"]
+
+        assert case_id not in indexed
+
+        normalized = {tuple(point) for point in points}
+
+        assert len(normalized) == len(points)
+
+        indexed[case_id] = normalized
+
+    assert set(indexed) == {case["id"] for case in payload}
+
+    return indexed
+
+
+@pytest.mark.parametrize("p", PRIMES)
+@pytest.mark.parametrize("dimension", (1, 2, 3))
+def test_projective_space_cardinality(p, dimension):
+    points = enumerate_projective_points(p, dimension)
+
+    assert len(points) == (p ** (dimension + 1) - 1) // (p - 1)
+
+
+@pytest.mark.parametrize("p", PRIMES)
+def test_projective_candidate_normalization(
+    p,
+    projective_candidates,
+):
+    for point in projective_candidates[p]:
+        assert normalize_projective(point, p) == point
+
+
+@pytest.mark.parametrize(
+    ("p", "name"),
+    POINT_SET_CONFIGURATIONS,
+    ids=[f"GF({p})/{name}" for p, name in POINT_SET_CONFIGURATIONS],
+)
+def test_projective_point_set_cross_engine(
+    p,
+    name,
+    projective_candidates,
+    sage_projective_results,
+):
+    candidates = projective_candidates[p]
+
+    python_points = python_projective_point_set(
+        name,
+        p,
+        candidates,
+    )
+
+    sympy_points = sympy_projective_point_set(
+        name,
+        p,
+        candidates,
+    )
+
+    sage_points = sage_projective_results[f"{p}/{name}"]
+
+    assert python_points == sympy_points
+    assert python_points == sage_points
+    assert sage_points <= candidates
+
+    expected = projective_cardinality_oracle(name, p)
+
+    if expected is not None:
+        assert len(python_points) == expected
+
+
+@pytest.mark.parametrize("p", PRIMES)
+def test_projective_conic_parametrization(
+    p,
+    sage_projective_results,
+):
+    parameters = enumerate_projective_points(p, 1)
+
+    parametrized = {
+        normalize_projective(
+            (s**2, s * t, t**2),
+            p,
+        )
+        for s, t in parameters
+    }
+
+    assert len(parametrized) == p + 1
+
+    assert parametrized == sage_projective_results[f"{p}/conic"]
+
+
+@pytest.mark.parametrize("p", PRIMES)
+def test_projective_reduced_point_set_equality(
+    p,
+    sage_projective_results,
+):
+    expected_line = {(0, y, z) for y, z in enumerate_projective_points(p, 1)}
+
+    assert sage_projective_results[f"{p}/double_line"] == expected_line
+
+    assert (
+        sage_projective_results[f"{p}/nonreduced_point"]
+        == sage_projective_results[f"{p}/point"]
+    )
+
+
+@pytest.mark.parametrize("p", PRIMES)
+def test_projective_characteristic_dependent_intersections(
+    p,
+    sage_projective_results,
+):
+    expected_secant = {(1, t, 1) for t in range(p) if (t * t - 1) % p == 0}
+
+    expected_external = {(1, t, p - 1) for t in range(p) if (t * t + 1) % p == 0}
+
+    expected_two_conics = {
+        (1, t, u)
+        for t in range(p)
+        for u in range(p)
+        if (u * u - 1) % p == 0 and (t * t - u * u) % p == 0
+    }
+
+    assert sage_projective_results[f"{p}/secant"] == expected_secant
+
+    assert sage_projective_results[f"{p}/external"] == expected_external
+
+    assert sage_projective_results[f"{p}/tangent"] == {(0, 0, 1)}
+
+    assert sage_projective_results[f"{p}/two_conics"] == expected_two_conics
+
+
+@pytest.mark.parametrize(
+    ("coordinates", "expected"),
+    [
+        ((2, 4, 6), (1, 2, 3)),
+        ((0, -3, 6), (0, 1, -2)),
+        ((0, 0, -7), (0, 0, 1)),
+        (
+            (Fraction(1, 2), Fraction(2, 3), Fraction(-3, 5)),
+            (1, Fraction(4, 3), Fraction(-6, 5)),
+        ),
+        ((2**256, 2**257, 0), (1, 2, 0)),
+    ],
+)
+def test_exact_rational_projective_points(coordinates, expected):
+    assert normalize_projective(coordinates, 0) == expected
+
+    for scale in (-7, 3, Fraction(11, 13)):
+        scaled = tuple(scale * value for value in coordinates)
+
+        assert normalize_projective(scaled, 0) == expected

@@ -10,8 +10,8 @@ The implementation combines exact symbolic computation,
 finite field arithmetic, independent computational engines,
 and automated mathematical validation.
 
-The current checkpoint contains 644 algebraic geometry
-test cases within a laboratory-wide suite of 769 tests.
+The current checkpoint contains 787 algebraic geometry
+test cases within a laboratory-wide suite of 912 tests.
 
 ## 2. Research Objectives
 
@@ -989,6 +989,12 @@ Its responsibilities include:
 - Projective coordinate normalization.
 - Scaling invariance and invalid-input rejection.
 - Communication with an independent SageMath worker.
+- Projective space cardinality and candidate normalization.
+- Exact projective point-set comparisons over prime fields.
+- Finite-field conic parametrization.
+- Reduced and non-reduced point-set equality.
+- Characteristic-dependent projective intersections.
+- Exact rational projective points.
 
 | Validation category | Tests |
 |---|---:|
@@ -1001,16 +1007,28 @@ Its responsibilities include:
 | Invalid projective coordinates | 8 |
 | Projective normalization scaling | 7 |
 | Projective zero-vector rejection | 7 |
-| Total | 285 |
+| Projective space cardinality | 18 |
+| Projective candidate normalization | 6 |
+| Projective point-set cross-engine comparisons | 96 |
+| Projective conic parametrization | 6 |
+| Reduced projective point-set equality | 6 |
+| Characteristic-dependent intersections | 6 |
+| Exact rational projective points | 5 |
+| Total | 428 |
 
 Permanent test module:
 
 [tests/test_projective_cross_engine.py](../tests/test_projective_cross_engine.py)
 
-The current checkpoint validates the shared infrastructure.
-Expanded projective point-set comparisons, ideal operations,
-radical verification, Groebner bases, ideal membership,
-and serialization tests remain under development.
+The current checkpoint validates the shared infrastructure
+and permanent projective point-set comparisons.
+
+Equality of rational point sets does not establish equality
+of defining ideals, schemes, or scheme-theoretic multiplicities.
+
+Additional projective cross-engine ideal operations, radical
+verification, Groebner bases, ideal membership, and serialization
+tests remain under development.
 
 ## 6. Permanent Test Coverage
 
@@ -1023,8 +1041,8 @@ and serialization tests remain under development.
 | Foundational projective geometry | 24 |
 | Projective algebraic sets | 80 |
 | SymPy and cross-engine validation | 135 |
-| Projective cross-engine infrastructure | 285 |
-| Total | 644 |
+| Projective cross-engine infrastructure | 428 |
+| Total | 787 |
 
 These counts represent collected test cases.
 
@@ -1055,7 +1073,7 @@ uv run --locked pytest \
     -q --strict-markers --strict-config -W error
 ```
 
-Recorded result: 285 passing tests.
+Recorded result: 428 passing tests.
 
 ### SageMath polynomial tests
 
@@ -1109,7 +1127,7 @@ uv run --locked ruff check tests sage_tests benchmarks
 uv pip check
 ```
 
-The recorded checkpoint contains 495 passing Python
+The recorded checkpoint contains 638 passing Python
 tests and 274 passing SageMath tests.
 
 ## 8. Algorithm Benchmarking
