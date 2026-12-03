@@ -10,8 +10,8 @@ The implementation combines exact symbolic computation,
 finite field arithmetic, independent computational engines,
 and automated mathematical validation.
 
-The current checkpoint contains 347 algebraic geometry
-test cases within a laboratory-wide suite of 472 tests.
+The current checkpoint contains 359 algebraic geometry
+test cases within a laboratory-wide suite of 484 tests.
 
 ## 2. Research Objectives
 
@@ -742,7 +742,139 @@ Permanent validation includes:
 - Characteristic-dependent reduction
 - Finite-field point-set equivalence
 
-#### 4.6.5 Permanent Test Inventory
+#### 4.6.5 Projective Algebraic Sets over Finite Fields
+
+For a prime power $q$, projective space satisfies
+
+$$
+|\mathbb P^n(\mathbb F_q)|
+=
+\frac{q^{n+1}-1}{q-1}.
+$$
+
+Projective representatives are normalized by
+dividing all coordinates by the first nonzero
+coordinate.
+
+Independent representative enumeration is
+compared with SageMath projective enumeration.
+The reference algorithm still uses SageMath
+finite-field arithmetic.
+
+##### Lines and Conics
+
+Every projective line contains $q+1$ rational
+points over its coefficient field.
+
+The conic
+
+$$
+C=V_+(xz-y^2)
+$$
+
+has the parametrization
+
+$$
+[s:t]\longmapsto[s^2:st:t^2].
+$$
+
+Its rational point count is
+
+$$
+|C(\mathbb F_q)|=q+1.
+$$
+
+The permanent tests compare exact parametrized
+and exhaustively enumerated point sets.
+
+##### Projective Unions
+
+Two distinct coordinate lines contain
+$2q+1$ points in their union.
+
+The three coordinate lines contain
+$3q$ points in their union.
+
+Both cardinalities and exact set identities
+are validated.
+
+##### Characteristic-dependent Intersections
+
+Intersecting $xz-y^2=0$ with $x+z=0$
+reduces to $y^2=-1$ in the chart $z=1$.
+
+The rational point count is:
+
+- One in characteristic two.
+- Two for odd $q$ congruent to one modulo four.
+- Zero for odd $q$ congruent to three modulo four.
+
+##### Finite-field Vanishing Equations
+
+The homogeneous equations
+
+$$
+x^qy-xy^q=0,
+$$
+
+$$
+x^qz-xz^q=0,
+$$
+
+and
+
+$$
+y^qz-yz^q=0
+$$
+
+vanish on every rational point of the
+projective plane over the coefficient field.
+
+The tests verify homogeneity, affine-cone
+dimension one, projective dimension zero,
+and complete rational-point coverage.
+
+These checks do not prove general ideal equality.
+
+##### Non-reduced Structures
+
+The ideals $(x)$ and $(x^2)$ define the same
+underlying rational point set.
+
+Radical equality and nonzero nilpotent elements
+are verified over selected extension fields.
+
+##### Field Coverage
+
+The permanent test class covers 16 distinct
+field sizes across its methods.
+
+Prime fields:
+
+- GF(2), GF(3), GF(5), GF(7), GF(17), GF(101)
+
+Extension fields:
+
+- GF(4), GF(8), GF(9), GF(16), GF(25)
+- GF(27), GF(49), GF(81), GF(256), GF(625)
+
+Not every test is executed over every field.
+
+##### Large-field Exhaustive Enumeration
+
+| Field | Projective plane points | Conic points |
+|---|---:|---:|
+| GF(256) | 65,793 | 257 |
+| GF(625) | 391,251 | 626 |
+| Total | 457,044 | 883 |
+
+Every projective point is enumerated and
+the conic equation is evaluated exactly.
+
+These checks are exhaustive for the specified
+examples, not general proofs or benchmarks.
+
+#### 4.6.6 Permanent Test Inventory
 
 | Component | Tests |
 |---|---:|
@@ -753,7 +885,8 @@ Permanent validation includes:
 | Projective intersections | 8 |
 | Empty sets and saturation | 12 |
 | Radical and reduced structures | 12 |
-| Total | 68 |
+| Finite-field projective validation | 12 |
+| Total | 80 |
 
 Permanent test module:
 
@@ -763,9 +896,9 @@ These tests validate selected mathematical
 examples and identities rather than proving
 general theorems computationally.
 
-Additional finite-field projective validation
-and permanent cross-engine verification remain
-under development.
+Permanent finite-field projective validation is complete
+for the recorded examples. Permanent projective
+cross-engine verification remains under development.
 
 
 ## 5. Cross-engine Mathematical Verification
@@ -851,9 +984,9 @@ Permanent Python test module:
 | Groebner bases | 35 |
 | Affine varieties | 30 |
 | Foundational projective geometry | 24 |
-| Projective algebraic sets | 68 |
+| Projective algebraic sets | 80 |
 | SymPy and cross-engine validation | 135 |
-| Total | 347 |
+| Total | 359 |
 
 These counts represent collected test cases.
 
@@ -929,7 +1062,7 @@ uv pip check
 ```
 
 The recorded checkpoint contains 210 passing Python
-tests and 262 passing SageMath tests.
+tests and 274 passing SageMath tests.
 
 ## 8. Algorithm Benchmarking
 

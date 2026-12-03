@@ -1305,5 +1305,350 @@ class TestProjectiveRadicalAndReducedStructure(unittest.TestCase):
                     self.assertEqual(len(original), expected)
 
 
+class TestProjectiveFiniteFields(unittest.TestCase):
+    """Validate projective algebraic sets over finite fields."""
+
+    PRIME_FIELDS = (2, 3, 5, 7, 17, 101)
+    EXTENSION_FIELDS = (4, 8, 9, 16, 25, 49, 81)
+    LARGE_FIELDS = (256, 625)
+
+    @staticmethod
+    def normalize(coordinates):
+        """Normalize the first nonzero coordinate to one."""
+        for value in coordinates:
+            if value != 0:
+                return tuple(entry / value for entry in coordinates)
+
+        raise ValueError("The zero vector is not a projective point")
+
+    @staticmethod
+    def independent_points(field, dimension):
+        """Enumerate normalized projective representatives."""
+        from itertools import product
+
+        elements = tuple(field)
+        zero = field.zero()
+        one = field.one()
+
+        for pivot in range(dimension + 1):
+            prefix = (zero,) * pivot + (one,)
+
+            for tail in product(
+                elements,
+                repeat=dimension - pivot,
+            ):
+                yield prefix + tail
+
+    @staticmethod
+    def plane(field):
+        """Construct a projective plane and its coordinate ring."""
+        space = ProjectiveSpace(
+            field,
+            2,
+            names=("x", "y", "z"),
+        )
+
+        ring = space.coordinate_ring()
+        return space, ring, ring.gens()
+
+    @staticmethod
+    def point_set(space, equations):
+        """Return normalized points satisfying every equation."""
+        return {
+            TestProjectiveFiniteFields.normalize(tuple(point))
+            for point in space
+            if all(equation(*tuple(point)) == 0 for equation in equations)
+        }
+
+    def test_prime_field_projective_cardinality(self):
+        for q in self.PRIME_FIELDS:
+            field = GF(q, "a")
+
+            for dimension in (1, 2):
+                with self.subTest(q=q, dimension=dimension):
+                    space = ProjectiveSpace(field, dimension)
+
+                    expected = sum(q**i for i in range(dimension + 1))
+
+                    actual = sum(1 for _ in space)
+
+                    self.assertEqual(actual, expected)
+
+    def test_extension_field_projective_cardinality(self):
+        for q in self.EXTENSION_FIELDS:
+            field = GF(q, "a")
+
+            for dimension in (1, 2):
+                with self.subTest(q=q, dimension=dimension):
+                    self.assertGreater(field.degree(), 1)
+
+                    space = ProjectiveSpace(field, dimension)
+
+                    expected = (q ** (dimension + 1) - 1) // (q - 1)
+
+                    self.assertEqual(
+                        sum(1 for _ in space),
+                        expected,
+                    )
+
+    def test_independent_projective_point_enumeration(self):
+        fields = self.PRIME_FIELDS + self.EXTENSION_FIELDS
+
+        for q in fields:
+            with self.subTest(q=q):
+                field = GF(q, "a")
+                space = ProjectiveSpace(field, 2)
+
+                independent = set(self.independent_points(field, 2))
+
+                sage_points = {self.normalize(tuple(point)) for point in space}
+
+                self.assertEqual(
+                    len(independent),
+                    q**2 + q + 1,
+                )
+
+                self.assertEqual(independent, sage_points)
+
+    def test_extension_field_coordinate_scaling(self):
+        for q in self.EXTENSION_FIELDS:
+            field = GF(q, "a")
+            space = ProjectiveSpace(field, 2)
+
+            a = field.gen()
+
+            representatives = [
+                (field.one(), a, field.zero()),
+                (field.zero(), field.one(), a),
+                (a, field.one(), a + 1),
+                (field.zero(), field.zero(), field.one()),
+            ]
+
+            for coordinates in representatives:
+                expected = self.normalize(coordinates)
+
+                for scalar in field:
+                    if scalar == 0:
+                        continue
+
+                    scaled = tuple(scalar * value for value in coordinates)
+
+                    with self.subTest(q=q, scalar=scalar):
+                        self.assertEqual(
+                            self.normalize(scaled),
+                            expected,
+                        )
+
+                        self.assertEqual(
+                            space(scaled),
+                            space(coordinates),
+                        )
+
+    def test_extension_field_projective_lines(self):
+        for q in self.EXTENSION_FIELDS:
+            with self.subTest(q=q):
+                field = GF(q, "a")
+                space, _, (x, y, z) = self.plane(field)
+
+                a = field.gen()
+
+                equations = [
+                    x,
+                    y,
+                    z,
+                    x + a * y + z,
+                ]
+
+                for equation in equations:
+                    points = self.point_set(
+                        space,
+                        [equation],
+                    )
+
+                    self.assertEqual(len(points), q + 1)
+
+    def test_extension_field_conic_parametrization(self):
+        for q in self.EXTENSION_FIELDS:
+            with self.subTest(q=q):
+                field = GF(q, "a")
+                space, _, (x, y, z) = self.plane(field)
+
+                actual = self.point_set(
+                    space,
+                    [x * z - y**2],
+                )
+
+                expected = {
+                    self.normalize((s**2, s * t, t**2))
+                    for s, t in self.independent_points(
+                        field,
+                        1,
+                    )
+                }
+
+                self.assertEqual(len(expected), q + 1)
+                self.assertEqual(actual, expected)
+
+    def test_extension_field_union_of_two_lines(self):
+        for q in self.EXTENSION_FIELDS:
+            with self.subTest(q=q):
+                field = GF(q, "a")
+                space, _, (x, y, _) = self.plane(field)
+
+                first = self.point_set(space, [x])
+                second = self.point_set(space, [y])
+
+                union = self.point_set(space, [x * y])
+
+                self.assertEqual(len(first & second), 1)
+                self.assertEqual(len(union), 2 * q + 1)
+                self.assertEqual(union, first | second)
+
+    def test_extension_field_union_of_three_lines(self):
+        for q in self.EXTENSION_FIELDS:
+            with self.subTest(q=q):
+                field = GF(q, "a")
+                space, _, (x, y, z) = self.plane(field)
+
+                first = self.point_set(space, [x])
+                second = self.point_set(space, [y])
+                third = self.point_set(space, [z])
+
+                union = self.point_set(space, [x * y * z])
+
+                self.assertEqual(len(union), 3 * q)
+                self.assertEqual(
+                    union,
+                    first | second | third,
+                )
+
+                self.assertFalse(first & second & third)
+
+    def test_extension_field_nonreduced_point_sets(self):
+        for q in self.EXTENSION_FIELDS:
+            with self.subTest(q=q):
+                field = GF(q, "a")
+                space, ring, (x, _, _) = self.plane(field)
+
+                reduced = ring.ideal(x)
+                nonreduced = ring.ideal(x**2)
+
+                self.assertNotEqual(reduced, nonreduced)
+
+                self.assertEqual(
+                    nonreduced.radical(),
+                    reduced,
+                )
+
+                first = self.point_set(space, [x])
+                second = self.point_set(space, [x**2])
+
+                self.assertEqual(first, second)
+                self.assertEqual(len(second), q + 1)
+
+                quotient = ring.quotient(nonreduced)
+                nilpotent = quotient(x)
+
+                self.assertNotEqual(nilpotent, 0)
+                self.assertEqual(nilpotent**2, 0)
+
+    def test_characteristic_dependent_intersections(self):
+        fields = (
+            2,
+            3,
+            4,
+            5,
+            7,
+            9,
+            25,
+            27,
+            49,
+            81,
+            256,
+        )
+
+        for q in fields:
+            with self.subTest(q=q):
+                field = GF(q, "a")
+                space, _, (x, y, z) = self.plane(field)
+
+                actual = self.point_set(
+                    space,
+                    [x + z, x * z - y**2],
+                )
+
+                expected = {
+                    self.normalize((-field.one(), root, field.one()))
+                    for root in field
+                    if root**2 == -field.one()
+                }
+
+                if field.characteristic() == 2:
+                    expected_count = 1
+                elif q % 4 == 1:
+                    expected_count = 2
+                else:
+                    expected_count = 0
+
+                self.assertEqual(
+                    len(actual),
+                    expected_count,
+                )
+
+                self.assertEqual(actual, expected)
+
+    def test_finite_field_projective_vanishing_ideals(self):
+        fields = (2, 3, 4, 5, 7, 8, 9, 16, 25)
+
+        for q in fields:
+            with self.subTest(q=q):
+                field = GF(q, "a")
+                space, ring, (x, y, z) = self.plane(field)
+
+                generators = [
+                    x**q * y - x * y**q,
+                    x**q * z - x * z**q,
+                    y**q * z - y * z**q,
+                ]
+
+                ideal = ring.ideal(generators)
+
+                self.assertTrue(
+                    all(polynomial.is_homogeneous() for polynomial in generators)
+                )
+
+                self.assertEqual(ideal.dimension(), 1)
+
+                scheme = space.subscheme(generators)
+
+                self.assertEqual(scheme.dimension(), 0)
+
+                actual = self.point_set(space, generators)
+
+                self.assertEqual(
+                    len(actual),
+                    q**2 + q + 1,
+                )
+
+    def test_large_extension_field_conics(self):
+        for q in self.LARGE_FIELDS:
+            with self.subTest(q=q):
+                field = GF(q, "a")
+                space, _, (x, y, z) = self.plane(field)
+
+                count = 0
+                conic_count = 0
+                equation = x * z - y**2
+
+                for point in space:
+                    count += 1
+
+                    if equation(*tuple(point)) == 0:
+                        conic_count += 1
+
+                self.assertEqual(count, q**2 + q + 1)
+                self.assertEqual(conic_count, q + 1)
+
+
 if __name__ == "__main__":
     unittest.main()

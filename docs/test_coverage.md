@@ -18,9 +18,9 @@ The current validation checkpoint was recorded on
 | Metric | Value |
 |---|---:|
 | Permanent Python tests | 210 |
-| Permanent SageMath tests | 262 |
-| Total permanent tests | 472 |
-| Passing tests | 472 |
+| Permanent SageMath tests | 274 |
+| Total permanent tests | 484 |
+| Passing tests | 484 |
 | Failed tests in recorded regression | 0 |
 | Python test modules | 5 |
 | SageMath test modules | 8 |
@@ -28,7 +28,7 @@ The current validation checkpoint was recorded on
 | Compatible Python packages | 48 |
 | Permanent benchmark scripts | 1 |
 
-All 472 collected test cases passed in the recorded
+All 484 collected test cases passed in the recorded
 regression run.
 
 This is a test pass rate of 100 percent, not a
@@ -44,10 +44,10 @@ mathematical completeness.
 | Abstract algebra and group theory | 25 |
 | Computational number theory | 25 |
 | Finite fields | 40 |
-| Computational algebraic geometry | 347 |
-| Total | 472 |
+| Computational algebraic geometry | 359 |
+| Total | 484 |
 
-Algebraic geometry represents approximately 73.5
+Algebraic geometry represents approximately 74.2
 percent of the currently collected test cases.
 
 The distribution reflects the current development
@@ -81,9 +81,9 @@ framework within the SageMath runtime.
 | [test_groebner_bases.py](../sage_tests/test_groebner_bases.py) | 35 |
 | [test_ideal_operations.py](../sage_tests/test_ideal_operations.py) | 30 |
 | [test_multivariate_polynomials.py](../sage_tests/test_multivariate_polynomials.py) | 25 |
-| [test_projective_algebraic_sets.py](../sage_tests/test_projective_algebraic_sets.py) | 68 |
+| [test_projective_algebraic_sets.py](../sage_tests/test_projective_algebraic_sets.py) | 80 |
 | [test_projective_varieties.py](../sage_tests/test_projective_varieties.py) | 24 |
-| Total | 262 |
+| Total | 274 |
 
 ## 6. Numerical Linear Algebra
 
@@ -343,7 +343,7 @@ implementation.
 
 ## 11. Computational Algebraic Geometry
 
-Total test count: 347.
+Total test count: 359.
 
 | Component | Tests |
 |---|---:|
@@ -352,9 +352,9 @@ Total test count: 347.
 | Groebner bases | 35 |
 | Affine varieties | 30 |
 | Foundational projective geometry | 24 |
-| Projective algebraic sets | 68 |
+| Projective algebraic sets | 80 |
 | SymPy and cross-engine validation | 135 |
-| Total | 347 |
+| Total | 359 |
 
 The Python algebraic geometry module contains:
 
@@ -390,7 +390,36 @@ The permanent projective algebraic set module contains:
 | Projective intersections | 8 |
 | Empty sets and saturation | 12 |
 | Radical and reduced structures | 12 |
-| Total | 68 |
+| Finite-field projective validation | 12 |
+| Total | 80 |
+
+The finite-field projective test class contains
+12 permanent test methods covering:
+
+- Prime-field projective cardinality
+- Extension-field projective cardinality
+- Independent projective point enumeration
+- Coordinate scaling invariance
+- Projective line cardinality
+- Exact conic parametrization
+- Unions of two coordinate lines
+- Unions of three coordinate lines
+- Non-reduced point-set equivalence
+- Characteristic-dependent intersections
+- Finite-field projective vanishing equations
+- Exhaustive large-field conic enumeration
+
+The test class covers 16 distinct field sizes.
+
+The GF(256) and GF(625) conic tests enumerate
+457,044 projective points in total.
+
+Subtests and individual point evaluations are
+not counted as additional permanent tests.
+
+The reference enumeration algorithm uses
+SageMath finite-field arithmetic and does not
+establish complete engine independence.
 
 The suite includes exact ideal operations,
 quotient ring identities, nilpotent elements,
@@ -515,7 +544,7 @@ The recorded full regression produced:
 | Validation | Result |
 |---|---|
 | Python regression | 210 passed |
-| SageMath regression | 262 passed |
+| SageMath regression | 274 passed |
 | Ruff lint checks | Passed |
 | Python dependency integrity | 48 compatible packages |
 | Benchmark basis verification | Passed |
@@ -540,7 +569,7 @@ The Groebner basis benchmark performs 60 measured
 computations under the recorded configuration.
 
 These computations are not included in the
-472-test regression count.
+484-test regression count.
 
 See [Benchmark Methodology](benchmark_methodology.md).
 
