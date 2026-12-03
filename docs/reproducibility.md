@@ -230,11 +230,53 @@ project notebooks.
 The SageMath kernel requires an appropriate
 SageMath installation and kernel registration.
 
-Notebook outputs may reflect an earlier
-computational environment.
+### Notebook Execution Checkpoint
 
-Re-execute notebooks before using their outputs
-as current research evidence.
+The environment validation notebook was successfully
+re-executed on 2026-12-03 using the Mathematics kernel
+and the project's locked Python environment.
+
+The execution was performed through `nbclient`
+from the separately managed JupyterLab tool environment.
+
+Verified results:
+
+| Property | Result |
+|---|---|
+| Python | 3.12.16 |
+| Architecture | ARM64 |
+| SymPy | 1.14.0 |
+| Notebook format | 4 |
+| Total code cells | 6 |
+| Executed code cells | 5 |
+| Empty code cells | 1 |
+| Execution errors | 0 |
+| Generated PNG plots | 1 |
+| Runtime version checks | 7 passed |
+| Notebook schema validation | Passed |
+| Ruff lint and formatting | Passed |
+
+The notebook was validated before being saved.
+The saved file was independently inspected to confirm
+the updated runtime versions and execution outputs.
+
+To repeat the execution, launch JupyterLab,
+select the Mathematics kernel, restart the kernel,
+run all nonempty cells, and save the notebook.
+
+Stored outputs are historical execution evidence.
+Re-execute notebooks after dependency or runtime
+changes before using their outputs as current
+research evidence.
+
+The recorded execution does not establish bitwise
+reproducibility or cross-platform equivalence.
+
+The kernel reported an unencrypted TCP transport
+warning. Transport hardening remains a separate
+security task. Do not execute sensitive workloads
+until the relevant transport security requirements
+have been addressed.
 
 ## 12. Exact and Numerical Reproducibility
 

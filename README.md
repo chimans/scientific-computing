@@ -360,9 +360,27 @@ With JupyterLab installed separately:
 jupyter-lab --ip=127.0.0.1
 ```
 
-Stored notebook outputs may reflect an earlier
-environment and should be re-executed before
-being used as current research evidence.
+The environment validation notebook was successfully
+re-executed on 2026-12-03 using the project-specific
+Mathematics kernel.
+
+The verified execution includes:
+
+- Python 3.12.16 on native ARM64.
+- NumPy 2.5.5 and SciPy 1.18.1.
+- SymPy 1.14.0.
+- Python-FLINT 0.9.0 and GMP 6.3.0.
+- Five successfully executed code cells.
+- One preserved empty code cell.
+- Zero execution errors.
+- One generated Gaussian plot.
+- Valid notebook structure and metadata.
+- Successful Ruff lint and formatting checks.
+
+The stored outputs represent the validated environment
+at the recorded execution date. Re-execute the notebook
+after dependency or runtime changes before using its
+outputs as current research evidence.
 
 ## Documentation
 
